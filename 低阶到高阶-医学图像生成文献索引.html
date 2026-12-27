@@ -1,0 +1,1253 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>低阶到高阶：医学图像生成文献索引（四大类目录）</title>
+<style>
+:root{
+  --bg:#ffffff; --panel:#ffffff; --panel2:#f6f7f8; --ink:#1a1d21; --muted:#5f6b76;
+  --line:#dde2e7; --line2:#c9d2da; --navy:#1a1d21; --teal:#1756a9; --teal-soft:#eaf1f8;
+  --amber:#8a5a00; --amber-soft:#fdf6e3; --red:#a33327; --red-soft:#fbf0ee;
+  --green:#1e6b3a; --green-soft:#edf5ef; --chip:#f0f2f4;
+  --tabh:46px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  line-height:1.65;font-size:16px;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,input,select{font:inherit}
+a{color:var(--teal)}
+mark{background:#fff1b8;color:inherit;padding:0 1px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px 64px}
+
+/* ---------- header ---------- */
+.doc-head{padding:28px 0 18px;border-bottom:2px solid var(--ink)}
+.doc-meta{margin:0 0 6px;color:var(--muted);font-size:.88rem}
+.doc-head h1{font-size:1.7rem;line-height:1.3;margin:0 0 10px;font-weight:700;letter-spacing:.01em}
+.head-grid{display:grid;grid-template-columns:1fr 340px;gap:14px 36px;align-items:start}
+.lede{margin:0;max-width:44em;font-size:.98rem}
+.lede strong{font-weight:700}
+.head-stats{margin:12px 0 0;color:var(--muted);font-size:.9rem}
+.head-stats b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.head-search{max-width:640px}
+.head-search label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:5px}
+.head-search input{width:100%;padding:10px 12px;border:1px solid var(--line2);border-radius:4px;background:#fff;color:var(--ink);font-size:.98rem}
+.head-search input:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:transparent}
+.head-search p{margin:6px 0 0;color:var(--muted);font-size:.82rem}
+
+/* ---------- tabs ---------- */
+.tabs{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line);
+  display:flex;flex-wrap:wrap;gap:2px;margin-bottom:24px}
+.tab{appearance:none;border:0;background:transparent;color:var(--muted);cursor:pointer;
+  padding:11px 14px 9px;font-size:.98rem;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected=true]{color:var(--ink);font-weight:700;border-bottom-color:var(--ink)}
+.tab .cnt{font-size:.8rem;color:var(--muted);margin-left:5px;font-variant-numeric:tabular-nums}
+.tab .short{display:none}
+.panel{display:none}
+.panel.active{display:block}
+
+/* ---------- evolution ---------- */
+.evo-intro{max-width:62em;margin:0 0 6px}
+.evo-how{color:var(--muted);font-size:.9rem;margin:0 0 16px;max-width:62em}
+.evo-chart-wrap{border:1px solid var(--line);padding:10px 6px 4px;overflow:hidden}
+.evo-chart-wrap svg{display:block;width:100%;height:auto}
+.evo-node{cursor:pointer}
+.evo-node circle{stroke:#fff;stroke-width:1.6}
+.evo-node:hover circle,.evo-node:focus circle{stroke:var(--ink);stroke-width:2}
+.evo-node.sel circle{stroke:var(--ink);stroke-width:2.4}
+.evo-node text{font-size:12.5px;fill:var(--ink)}
+.evo-node .yr{fill:var(--muted);font-size:11px}
+.evo-lane-label{font-size:14px;font-weight:700;fill:var(--ink)}
+.evo-lane-sub{font-size:11.5px;fill:var(--muted)}
+.evo-era{font-size:12.5px;fill:var(--muted)}
+.evo-era b{font-weight:700}
+.evo-year{font-size:12px;fill:var(--muted);font-variant-numeric:tabular-nums}
+.evo-detail{border:1px solid var(--line2);background:var(--panel2);padding:16px 18px;margin-top:14px}
+.evo-detail .d-lane{color:var(--muted);font-size:.85rem;margin:0 0 4px}
+.evo-detail h3{margin:0 0 4px;font-size:1.05rem;line-height:1.45}
+.evo-detail .d-meta{color:var(--muted);font-size:.9rem;margin:0 0 8px}
+.evo-detail p{margin:.35em 0;font-size:.95rem;max-width:64em}
+.evo-detail .d-actions{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--line2);background:#fff;color:var(--ink);border-radius:4px;
+  padding:6px 14px;cursor:pointer;font-size:.9rem;text-decoration:none;display:inline-block}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.evo-list{display:none}
+.evo-era-block{margin-bottom:20px}
+.evo-era-block h3{font-size:1rem;margin:0 0 2px}
+.evo-era-block .era-note{color:var(--muted);font-size:.88rem;margin:0 0 8px}
+.evo-item{display:grid;grid-template-columns:3.2em 1fr;gap:10px;width:100%;text-align:left;
+  border:0;border-top:1px solid var(--line);background:#fff;color:var(--ink);
+  padding:10px 2px;cursor:pointer;align-items:baseline}
+.evo-item .y{color:var(--muted);font-variant-numeric:tabular-nums}
+.evo-item .lane-tag{font-size:.8rem;color:var(--muted);display:block}
+.evo-item .lab{font-weight:600}
+.evo-item.sel{background:var(--panel2)}
+.fork{border:1px solid var(--line);margin-top:14px}
+.fork-row{display:grid;grid-template-columns:11em 1fr 9em;gap:14px;padding:13px 16px;border-bottom:1px solid var(--line);align-items:baseline}
+.fork-row:last-child{border-bottom:0}
+.fork-row h4{margin:0;font-size:.98rem}
+.fork-row p{margin:0;font-size:.92rem;color:#333a41}
+.fork-status{font-size:.88rem;font-weight:700;text-align:right}
+.fork-status.ok{color:var(--green)} .fork-status.mid{color:var(--amber)} .fork-status.no{color:var(--red)}
+.method-chart{display:flex;align-items:flex-end;gap:10px;height:230px;border-bottom:1px solid var(--line2);
+  padding:26px 6px 0;margin-top:6px}
+.mc-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.mc-stack{width:min(52px,100%);display:flex;flex-direction:column-reverse}
+.mc-seg{width:100%}
+.mc-total{font-size:.85rem;font-variant-numeric:tabular-nums;margin-bottom:5px;color:var(--ink)}
+.mc-years{display:flex;gap:10px;padding:6px 6px 0}
+.mc-years span{flex:1;text-align:center;color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 0;padding:0;list-style:none;font-size:.9rem}
+.legend button{border:0;background:transparent;color:var(--ink);cursor:pointer;padding:2px 0;display:flex;align-items:center;gap:7px}
+.legend button:hover{text-decoration:underline}
+.legend .sw{width:12px;height:12px;display:inline-block;flex:none}
+.legend .n{color:var(--muted);font-variant-numeric:tabular-nums}
+ol.pulse{margin:.4em 0;padding-left:1.4em;max-width:64em}
+ol.pulse li{margin:.55em 0}
+
+/* ---------- library layout ---------- */
+.lib{display:grid;grid-template-columns:232px 1fr;gap:34px;align-items:start}
+.side{position:sticky;top:calc(var(--tabh) + 16px)}
+.side h3{font-size:.88rem;color:var(--muted);margin:0 0 10px;font-weight:600}
+.side .grp{margin-bottom:18px}
+.side .grp-name{font-size:.88rem;font-weight:700;margin:0 0 4px;display:flex;justify-content:space-between}
+.side .grp-name .cnt{color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
+.cat-btn{display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%;text-align:left;
+  border:0;background:transparent;color:var(--ink);cursor:pointer;padding:5px 8px;border-radius:4px;font-size:.93rem;line-height:1.45}
+.cat-btn:hover{background:var(--chip)}
+.cat-btn[aria-pressed=true]{background:var(--teal-soft);color:var(--teal);font-weight:700}
+.cat-btn .cnt{font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.cat-btn.zero{opacity:.45}
+.cat-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;
+  padding:5px 8px;border-radius:4px;font-size:.93rem;line-height:1.45}
+.cat-row:hover{background:var(--chip)}
+.cat-row.active{background:var(--teal-soft);color:var(--teal);font-weight:700}
+.cat-row.zero{opacity:.45}
+.cat-row.lvl3{margin-left:16px;font-size:.9rem;color:#3c454e}
+.cat-row.lvl3.active{color:var(--teal)}
+.cat-label{min-width:0}
+.cat-count{flex:none;border:0;background:transparent;color:var(--muted);cursor:pointer;
+  font-size:.82rem;padding:2px 7px;border-radius:999px;font-variant-numeric:tabular-nums}
+.cat-count:hover{background:#fff;color:var(--teal);box-shadow:inset 0 0 0 1px var(--line2)}
+.cat-count[aria-pressed=true]{color:var(--teal);font-weight:700}
+.side .grp-name .cat-count{font-size:.85rem}
+.cat-select{display:none}
+
+.toolbar{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:6px}
+.search-row{display:flex;gap:8px}
+.search-row input[type=search]{flex:1;min-width:0;padding:11px 14px;border:1px solid var(--line2);
+  border-radius:4px;background:#fff;color:var(--ink);font-size:1rem}
+.search-row input[type=search]:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:transparent}
+.quick-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:.9rem}
+.quick-row .q-label{color:var(--muted);margin-right:2px}
+.quick{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;
+  padding:4px 12px;cursor:pointer;font-size:.88rem}
+.quick:hover{border-color:var(--ink)}
+.filter-row{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:12px;align-items:end}
+.field{display:flex;flex-direction:column;gap:3px}
+.field label{font-size:.8rem;color:var(--muted)}
+.field select{padding:7px 9px;border:1px solid var(--line2);border-radius:4px;background:#fff;
+  color:var(--ink);font-size:.92rem;max-width:100%}
+.chip{border:1px solid var(--line2);background:#fff;color:var(--ink);border-radius:4px;
+  padding:7px 14px;cursor:pointer;font-size:.9rem}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+.count-line{margin:12px 0 4px;color:var(--muted);font-size:.92rem}
+.count-line b{color:var(--ink);font-variant-numeric:tabular-nums}
+.active-filters{display:none;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 2px;font-size:.88rem}
+.active-filters.show{display:flex}
+.active-filters .af-label{color:var(--muted)}
+.af-chip{display:inline-flex;align-items:center;gap:6px;background:var(--teal-soft);color:var(--teal);
+  border:1px solid #c4d8ee;border-radius:999px;padding:3px 6px 3px 12px;font-weight:600}
+.af-chip button{border:0;background:transparent;color:inherit;cursor:pointer;padding:0 4px;font-size:.95rem;line-height:1}
+.af-clear{border:0;background:transparent;color:var(--red);cursor:pointer;padding:3px 4px;font-size:.88rem}
+.af-clear:hover{text-decoration:underline}
+.read-note{margin:8px 0 10px;font-size:.9rem;color:var(--muted)}
+.read-note summary{cursor:pointer;color:var(--teal)}
+.read-note p{margin:.5em 0 0;max-width:62em}
+
+/* ---------- paper rows ---------- */
+.cat-head{display:flex;align-items:baseline;gap:10px;margin:28px 0 4px;flex-wrap:wrap;
+  border-bottom:2px solid var(--ink);padding-bottom:6px}
+.cat-head:first-child{margin-top:10px}
+.cat-head h3{font-size:1.05rem;margin:0}
+.cat-head .cnt{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
+.cat-head .desc{flex-basis:100%;color:var(--muted);font-size:.9rem;margin:2px 0 0;max-width:64em}
+.papers{border-bottom:1px solid var(--line)}
+.paper{border-bottom:1px solid var(--line)}
+.paper:last-child{border-bottom:0}
+.paper summary{display:grid;grid-template-columns:3.2em 1fr auto;gap:6px 14px;align-items:start;
+  padding:12px 6px;cursor:pointer;list-style:none}
+.paper summary::-webkit-details-marker{display:none}
+.paper summary:hover{background:var(--panel2)}
+.paper .yr{color:var(--muted);font-variant-numeric:tabular-nums;padding-top:1px}
+.paper .ttl{font-weight:600;line-height:1.45;font-size:.99rem}
+.paper .must-tag{display:inline-block;font-size:.75rem;font-weight:700;color:var(--amber);
+  border:1px solid #e3cf9a;background:var(--amber-soft);border-radius:3px;
+  padding:0 5px;margin-right:7px;vertical-align:2px;line-height:1.7}
+.paper .meta{color:var(--muted);font-size:.87rem;margin-top:2px;line-height:1.5}
+.paper .tags{margin-top:3px;font-size:.82rem;color:var(--muted)}
+.paper .tags .new-tag{color:var(--green);font-weight:600}
+.paper .chev{color:var(--muted);transition:transform .15s;padding-top:3px;font-size:.85rem}
+.paper[open] .chev{transform:rotate(90deg)}
+.paper[open] summary{background:var(--panel2)}
+.paper .detail{display:grid;grid-template-columns:1fr 1.5fr;gap:8px 28px;
+  padding:6px 6px 16px calc(3.2em + 20px);font-size:.93rem}
+.paper .detail dt{color:var(--muted);font-size:.8rem;margin-bottom:2px}
+.paper .detail dd{margin:0 0 10px;line-height:1.6}
+.paper .src{grid-column:1/-1;margin:2px 0 0}
+.paper .src a{font-size:.9rem}
+.empty{padding:36px 20px;text-align:center;color:var(--muted);border:1px dashed var(--line2);margin-top:16px}
+.empty p{margin:.4em 0}
+
+/* ---------- content panels ---------- */
+h2{font-size:1.3rem;margin:36px 0 8px;font-weight:700}
+.panel>h2:first-child,.panel>.lanes+h2{margin-top:4px}
+.sub{color:#3c454e;margin:0 0 18px;max-width:64em}
+.card{background:#fff;border:1px solid var(--line);border-radius:4px;padding:18px 20px}
+.card h3{margin-top:0;font-size:1.02rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.verdict{background:var(--panel2)}
+.verdict p{margin:.4em 0}
+ul.tight{margin:.4em 0;padding-left:1.2em}
+ul.tight li{margin:.35em 0}
+.small{font-size:.88rem;color:var(--muted)}
+.lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:0 0 8px}
+.lane{border-top:3px solid var(--ink);padding:12px 2px 0}
+.lane .from-to{font-size:1rem;font-weight:700}
+.lane .from-to b{color:var(--muted);font-weight:400}
+.lane p{margin:6px 0 0;font-size:.9rem;color:#3c454e;line-height:1.6}
+.grad{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line)}
+.grad>div{padding:16px 18px;border-top:3px solid var(--line2)}
+.grad>div+div{border-left:1px solid var(--line)}
+.grad .g1{border-top-color:var(--green)} .grad .g2{border-top-color:#c98f1b} .grad .g3{border-top-color:var(--red)}
+.grad h3{margin:0 0 6px;font-size:1rem}
+.grad p{margin:0;font-size:.92rem}
+.grad .tag{font-size:.8rem;color:var(--muted);margin-bottom:4px}
+.bars{display:grid;gap:6px}
+.bar-row{display:grid;grid-template-columns:12.5em 1fr 2.6em;align-items:center;gap:10px;font-size:.9rem}
+button.bar-row{border:0;background:transparent;color:var(--ink);cursor:pointer;padding:3px 6px;margin:0 -6px;border-radius:4px;text-align:left;width:calc(100% + 12px)}
+button.bar-row:hover{background:var(--chip)}
+.bar-track{background:#edf0f3;height:13px;overflow:hidden}
+.bar-fill{height:100%;background:var(--teal)}
+.bar-fill.amber{background:#8a97a3}
+.bar-n{text-align:right;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:.93rem}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:.85rem}
+.timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.timeline .era{color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums}
+.timeline h3{margin:4px 0 8px}
+.hier{display:grid;gap:0;border-top:1px solid var(--line)}
+.hier .lv{display:grid;grid-template-columns:2.6em 1fr;gap:14px;align-items:start;
+  padding:14px 2px;border-bottom:1px solid var(--line)}
+.hier .num{font-size:1.25rem;font-weight:700;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+.hier h4{margin:2px 0 3px;font-size:1rem}
+.hier p{margin:0;font-size:.93rem;color:#3c454e;max-width:64em}
+.callout{border:1px solid #e3cf9a;background:var(--amber-soft);padding:16px 20px}
+
+/* must-read list */
+#mustList{list-style:none;margin:0;padding:0}
+#mustList li{display:grid;grid-template-columns:2.6em 1fr;gap:4px 12px;padding:11px 2px;border-bottom:1px solid var(--line)}
+#mustList li:last-child{border-bottom:0}
+#mustList .idx{color:var(--muted);font-variant-numeric:tabular-nums;padding-top:2px}
+#mustList a{color:var(--ink);text-decoration:none;font-weight:600;line-height:1.45}
+#mustList a:hover{color:var(--teal);text-decoration:underline}
+#mustList .m-meta{display:block;color:var(--muted);font-size:.86rem;font-weight:400;margin-top:2px}
+
+.caveats{margin-top:44px}
+.caveats summary{cursor:pointer;color:var(--muted);font-size:.92rem}
+.caveats .callout{margin-top:12px}
+footer{margin-top:28px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:.88rem}
+
+@media (max-width:900px){
+  .head-grid{grid-template-columns:1fr}
+  .lib{grid-template-columns:1fr;gap:16px}
+  .side{position:static}
+  .side h3{display:none}
+  #sideCats{display:flex;flex-wrap:wrap;gap:6px}
+  .side .grp{display:contents}
+  .side .grp-name{flex-basis:100%;margin:8px 0 0}
+  .cat-btn{width:auto;border:1px solid var(--line);border-radius:999px;padding:5px 12px;gap:6px}
+  .cat-btn[aria-pressed=true]{border-color:var(--teal)}
+  .cat-row{width:auto;border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 12px;gap:4px}
+  .cat-row.active{border-color:var(--teal)}
+  .cat-row.lvl3{margin-left:0}
+  .lanes,.grid2,.grid3,.grad,.timeline{grid-template-columns:1fr}
+  .grad>div+div{border-left:0;border-top:1px solid var(--line)}
+  .paper .detail{grid-template-columns:1fr;padding-left:6px}
+  .bar-row{grid-template-columns:9em 1fr 2.4em}
+  .fork-row{grid-template-columns:1fr;gap:4px}
+  .fork-status{text-align:left}
+}
+@media (max-width:760px){
+  .evo-chart-wrap{display:none}
+  .evo-list{display:block}
+  .method-chart{height:190px;gap:5px}
+  .mc-years{gap:5px}
+  .mc-years span{font-size:.75rem}
+}
+@media (max-width:640px){
+  :root{--tabh:44px}
+  .wrap{padding:0 16px 56px}
+  .doc-head{padding-top:20px}
+  .doc-head h1{font-size:1.4rem}
+  .tabs{gap:0}
+  .tab{flex:1 1 auto;padding:10px 4px 8px;font-size:.92rem;text-align:center}
+  .tab .full,.tab .cnt{display:none}
+  .tab .short{display:inline}
+  .paper summary{grid-template-columns:2.9em 1fr auto;padding:11px 2px;gap:4px 10px}
+  .field{flex:1 1 42%}
+  .field select{width:100%}
+}
+
+/* four-class directory: editable titles, hierarchy heads */
+.side{max-height:calc(100vh - var(--tabh) - 32px);overflow-y:auto;padding-right:4px}
+.cat-btn.lvl3{margin-left:16px;width:calc(100% - 16px);font-size:.9rem;color:#3c454e}
+.side .grp-name .editable{cursor:text}
+.editable{border-bottom:1px dashed transparent;border-radius:2px;padding:0 2px}
+.editable:hover{border-bottom-color:var(--line2)}
+.editable:focus{outline:2px solid var(--teal);outline-offset:1px;border-bottom-color:transparent;background:#fff}
+.grp-head{margin:34px 0 2px;border-bottom:2px solid var(--ink);padding-bottom:6px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.grp-head:first-child{margin-top:10px}
+.grp-head h3{font-size:1.22rem;margin:0}
+.grp-head .cnt,.sec-head .cnt{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
+.sec-head{margin:22px 0 2px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sec-head h4{font-size:1.05rem;margin:0}
+.cat-head.lvl3{border-bottom:1px solid var(--line2);margin-top:16px}
+.cat-head.lvl3 h5{font-size:.98rem;margin:0}
+.cat-head .desc{flex-basis:100%}
+.empty-cat{color:var(--muted);font-size:.92rem;margin:8px 0 4px}
+.title-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 2px;font-size:.88rem;color:var(--muted)}
+.paper .audit-note{color:var(--amber)}
+@media (max-width:900px){
+  .side{max-height:none;overflow:visible}
+  .cat-btn.lvl3{margin-left:0;width:auto}
+}
+/* two-class restructure additions */
+.side .grp-name{line-height:1.45}
+.bar-row>span:first-child{line-height:1.35}
+.cov-table th,.cov-table td{padding:9px 10px}
+@media (max-width:640px){
+  .tab{flex:1 1 21%;font-size:.88rem}
+  .cov-table{font-size:.86rem}
+  .cov-table th,.cov-table td{padding:7px 6px}
+  .cov-table th:nth-child(4),.cov-table td:nth-child(4){display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc-head">
+  <p class="doc-meta">文献分类索引 · 2018–2026 · 共 198 条</p>
+  <h1>低阶 → 高阶：医学图像生成</h1>
+  <div class="head-search">
+    <label for="qTop">搜索全部 198 条</label>
+    <input type="search" id="qTop" placeholder="如：乳腺 扩散 / 伪造影 / 虚拟弹性 / MRI→CT / 预印本" aria-label="搜索全部论文">
+    <p>支持中文关键词（自动对应英文），多个词用空格隔开。</p>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="页面分区">
+  <button class="tab" role="tab" data-panel="evolution" aria-selected="true"><span class="full">技术演进</span><span class="short">演进</span></button>
+  <button class="tab" role="tab" data-panel="library" aria-selected="false"><span class="full">论文库</span><span class="short">论文</span><span class="cnt">198</span></button>
+  <button class="tab" role="tab" data-panel="overview" aria-selected="false"><span class="full">四大类结论</span><span class="short">结论</span></button>
+  <button class="tab" role="tab" data-panel="coverage" aria-selected="false"><span class="full">覆盖与空白</span><span class="short">覆盖</span></button>
+</nav>
+
+
+<!-- ============ 技术演进 ============ -->
+<section class="panel active" id="panel-evolution" role="tabpanel">
+  <h2>技术演进：四大类，六条分支</h2>
+  <p class="evo-intro"><strong>一、MRI 无造影剂 → 有造影剂</strong>与<strong>二、CT 无造影剂 → 有造影剂</strong>按器官扩张，证据始终分成「减剂量先落地、零剂量仍是概念验证」；<strong>四、低剂量 → 高剂量</strong>保留真实造影剂/示踪剂作锚点，证据最强；<strong>三、跨模态合成</strong>里 MRI→CT 为放疗剂量计算而生、已饱和并有获批产品，CT→MRI、PET 合成、超声相关则大多停在回顾性与图像指标。方法三代共用：CNN/GAN → Transformer 混合 → 扩散/流匹配/基础模型。</p>
+  <p class="evo-how">横轴是年份，每行是一条分支，圆点是地标工作，背景三段是方法代际。点任意圆点看这篇做了什么、为什么重要。</p>
+  <div class="evo-chart-wrap" id="evoChart" aria-label="技术演进分支图"></div>
+  <div class="evo-list" id="evoList"></div>
+  <div class="evo-detail" id="evoDetail" aria-live="polite"></div>
+
+  <h2>证据分叉：同一种生成，四种命运</h2>
+  <p class="sub">向老师汇报时最该先讲清的，就是这四件事不能混为一谈。</p>
+  <div class="fork">
+    <div class="fork-row"><h4>跨模态 MRI→CT</h4><p>为放疗剂量计算与 PET 衰减校正而生。SynthRAD2023/2025 多中心挑战：光子 gamma &gt;98–99%，质子与胸/腹明显更弱；已有 CE/FDA 获批产品（MRCAT、MRI Planner 等）。图像相似度不预测剂量精度。</p><div class="fork-status ok">已部署（放疗）</div></div>
+    <div class="fork-row"><h4>四、低剂量 → 高剂量</h4><p>保留一点真实造影剂/示踪剂作锚点：脑 MRI 10% 钆剂量（Gong 2018）、1/4 剂量读片（Bône 2022）、CT 碘减半（Haubold 2021）、低剂量 PET。证据最强，但小病灶敏感度仍掉档（&gt;10 mm 为 83%，全部尺寸 56%）。</p><div class="fork-status mid">证据最强，未普及</div></div>
+    <div class="fork-row"><h4>一、二：无造影剂 → 有造影剂</h4><p>完全不打药只用平扫。Kleesiek 2019 敏感度 91.8% 看似亮眼，但模糊、假阳性、血管漏检俱在；乳腺 9,751 例中纯平扫输入能被识破、病灶显著性不达标。强化携带灌注与血脑屏障信息，平扫里没有，模型只能猜期望值。</p><div class="fork-status no">概念验证</div></div>
+    <div class="fork-row"><h4>其他跨模态诊断合成</h4><p>CT→MRI、CT→PET、超声→MRI/CT、X 线→CT：源模态里没有目标信息（软组织对比、代谢、骨密度），输出是概率先验。评价多为 PSNR/SSIM 与下游分类器，未找到获批的诊断替代产品。</p><div class="fork-status no">回顾性为主</div></div>
+  </div>
+
+  <h2>方法换代：本索引 198 条的方法构成</h2>
+  <p class="sub">按年份堆叠，每篇按「流/桥匹配 &gt; 扩散 &gt; Transformer &gt; GAN &gt; CNN/U-Net」归入一类。这是本索引的收录构成，不是全领域发文量（2026 年含在线优先与预印本）。点图例可在论文库中只看该方法。</p>
+  <div class="method-chart" id="methodChart"></div>
+  <div class="mc-years" id="methodYears"></div>
+  <ul class="legend" id="methodLegend"></ul>
+  <p class="small" style="margin-top:12px">读法：2018–2020 是 CNN/U-Net 与早期 GAN（pix2pix/CycleGAN）的可行性期；2021–2023 GAN 为主力、Transformer 以混合形态进入（ResViT 同时做多对比 MRI 与 MRI→CT）；扩散 2023 年后成势，流/桥匹配与统一基础模型（UniSyn、Any2all）2025–2026 接棒。但尚无证据表明新方法在剂量或诊断终点上优于 GAN——MAMA-SYNTH 上残差回归的肿瘤 Dice 0.55 反而打败生成模型的 ≤0.21。</p>
+
+  <p style="margin-top:18px">
+    <button class="btn primary" data-goto="library">去论文库查 198 条 →</button>
+    <button class="btn" data-goto="coverage">看覆盖与空白</button>
+  </p>
+</section>
+
+<!-- ============ 论文库 ============ -->
+<section class="panel" id="panel-library" role="tabpanel">
+  <div class="lib">
+    <aside class="side" aria-label="按类别筛选">
+      <h3>类别（四大类 + 附录）</h3>
+      <div id="sideCats"></div>
+    </aside>
+    <div>
+      <div class="toolbar">
+        <div class="search-row">
+          <input type="search" id="q" placeholder="搜索标题 / 作者 / 器官 / 模态对…支持中文，如「合成CT」「乳腺 扩散」「预印本」" aria-label="搜索论文">
+        </div>
+        <div class="filter-row">
+          <div class="field"><label for="methodSel">方法</label><select id="methodSel"></select></div>
+          <div class="field"><label for="kindSel">任务 / 模态对</label><select id="kindSel"></select></div>
+          <div class="field"><label for="eraSel">年代</label>
+            <select id="eraSel">
+              <option value="">全部年份</option>
+              <option value="2018-2020">2018–2020 可行性期</option>
+              <option value="2021-2023">2021–2023 读片与任务耦合</option>
+              <option value="2024-2026">2024–2026 扩散/流与前瞻验证</option>
+            </select></div>
+          <div class="field"><label for="sortSel">排序</label>
+            <select id="sortSel">
+              <option value="cat-new">按分类 · 年份新→旧</option>
+              <option value="cat-old">按分类 · 年份旧→新</option>
+              <option value="new">全部按年份 新→旧</option>
+              <option value="old">全部按年份 旧→新</option>
+            </select></div>
+          <button class="chip" id="expandBtn" aria-pressed="false">展开全部</button>
+        </div>
+        <p class="count-line" id="countLine"></p>
+        <div class="title-tools">
+          <span>目录小标题：左侧目录与下方分组的一 / 二 / 三级标题都可点击直接改字，编号自动保留；点标题右侧数字只看该类；改完导出 HTML 保存。</span>
+          <button class="chip" id="exportHtml" type="button">导出 HTML</button>
+          <button class="chip" id="exportTxt" type="button">导出目录文本</button>
+          <button class="chip" id="resetTitles" type="button">恢复默认标题</button>
+          <span class="small" id="exportMsg" role="status"></span>
+        </div>
+        <div class="active-filters" id="activeFilters"></div>
+      </div>
+      <details class="read-note">
+        <summary>阅读说明：分类口径与条目字段</summary>
+        <p>左侧目录的一级 / 二级 / 三级小标题可点击改字，点标题右侧数字只看该类，数字随当前搜索/筛选实时变化。标题保留英文原文；方法与关键结果为英文一句话摘要，数字均为原文报告值——不同论文的 PSNR/SSIM/gamma 因归一化、裁剪与判定标准不同，<strong>不可跨论文直接比较</strong>。预印本在出处中标注；边界条目在详情里有「分类核对」说明。改完用工具栏「导出 HTML」保存。</p>
+      </details>
+      <div id="library"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 四大类结论 ============ -->
+<section class="panel" id="panel-overview" role="tabpanel">
+  <h2>四大类，各自的结论</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0">一、<span class="editable" contenteditable="true" spellcheck="false" role="textbox" aria-label="可修改的小标题" data-title-id="g1" title="点击修改目录标题">MRI 无造影剂 → 有造影剂</span>（54 条）</h3>
+      <ul class="tight">
+        <li><strong>1. 脑部（20 条）</strong>证据最密；小病灶、环形强化与小血管始终是短板（BraSyn 基准报告在附录）。</li>
+        <li><strong>2. 躯干器官（23 条）</strong>：乳腺 11（零剂量不靠谱、减剂量可行）、心脏 4（虚拟原生增强，前瞻多中心）、鼻咽 4（联邦 14 中心）、肝脏 3、前列腺 1（外部验证）。</li>
+        <li><strong>3. 冷门器官（6 条）</strong>：直肠 2、肌骨 2、脊柱 1、血管壁 1，薄但真实存在。</li>
+        <li><strong>4. 定量成像（5 条）</strong>：DCE 参数图、MR 指纹/定量采集生成增强；注意 DCE 参数图输入已含造影剂，条目中标注。</li>
+      </ul>
+      <p style="margin-bottom:0"><button class="chip" data-cat-jump="g1">在论文库看第一大类 →</button></p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">二、<span class="editable" contenteditable="true" spellcheck="false" role="textbox" aria-label="可修改的小标题" data-title-id="g2" title="点击修改目录标题">CT 无造影剂 → 有造影剂</span>（23 条）</h3>
+      <ul class="tight">
+        <li>按器官分：<strong>腹部与肝脏 7、头颈部 4、胸部与纵隔 3、肾脏 3、心脏 2、其他 4</strong>（盆腔宫颈、脑灌注、乳腺、通用）。</li>
+        <li>含多期相生成、虚拟 CTA（头颈 3,709 例上规模）、无造影灌注；训练对多来自双能虚拟平扫，比真实平扫容易。</li>
+        <li>肾脏 3 条里 2 条是<strong>有造影剂期相转换</strong>（缺失期相补全），不算无造影剂→有造影剂，条目中标注。</li>
+      </ul>
+      <p style="margin-bottom:0"><button class="chip" data-cat-jump="g2">在论文库看第二大类 →</button></p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">三、<span class="editable" contenteditable="true" spellcheck="false" role="textbox" aria-label="可修改的小标题" data-title-id="g3" title="点击修改目录标题">跨模态合成</span>（91 条）</h3>
+      <ul class="tight">
+        <li><strong>1. CT → MRI（6 条）</strong>全是无造影剂序列，生成有造影剂序列为 0（空白保留）；<strong>2. MRI → CT（20 条）</strong>饱和且已部署，终点是剂量 gamma。</li>
+        <li><strong>3. PET 合成（15 条）</strong>：MRI→PET 7、CT→PET 5、PET→CT 3。</li>
+        <li><strong>4. 超声相关（30 条）</strong>：（1）超声↔其他模态 13，薄而器官特异；（2）普通 B 超→造影/弹性/多普勒 17，直接合成 14 + 理论/综述/特征级 3。</li>
+        <li><strong>5. X 线 → CT（5）</strong>多用合成投影；<strong>6. CBCT → CT（3，同族）</strong>；<strong>7. SPECT 与小众模态对（7）</strong>近乎空白；<strong>8. 统一模型 / 基础模型（5）</strong>。</li>
+      </ul>
+      <p style="margin-bottom:0"><button class="chip" data-cat-jump="g3">在论文库看第三大类 →</button></p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">四、<span class="editable" contenteditable="true" spellcheck="false" role="textbox" aria-label="可修改的小标题" data-title-id="g4" title="点击修改目录标题">低剂量 → 高剂量</span>（19 条）+ 附录、<span class="editable" contenteditable="true" spellcheck="false" role="textbox" aria-label="可修改的小标题" data-title-id="app" title="点击修改目录标题">综述与基准</span>（11 条）</h3>
+      <ul class="tight">
+        <li><strong>1. 钆剂量削减（MRI）8 条</strong>、<strong>2. 碘剂量 / 低管电压（CT）6 条</strong>、<strong>3. 低计数 PET → 全剂量 PET 4 条</strong>、<strong>4. 低剂量 SPECT 1 条</strong>。</li>
+        <li>保留一点真实造影剂/示踪剂作锚点，全领域证据最强；但小病灶敏感度仍掉档。</li>
+        <li><strong>附录、综述与基准（11 条）</strong>：范围综述、MAMA-SYNTH/BraSyn 基准、方法学与试验注册，不混进四大类计数。</li>
+      </ul>
+      <p style="margin-bottom:0"><button class="chip" data-cat-jump="g4">在论文库看第四大类 →</button> <button class="chip" data-cat-jump="app">看附录 →</button></p>
+    </div>
+  </div>
+
+  <h2>分类核对说明（2026-12-24 逐条核对 198 条）</h2>
+  <p class="sub">每条只计入一个叶子类，双方向/多器官工作按主任务计一次；边界条目在论文详情「分类核对」中逐条标注。篇数：一 54、二 23、三 91、四 19、附录 11，合计 198。</p>
+  <div class="card">
+    <ul class="tight" style="margin-bottom:0">
+      <li><strong>归入「四、低剂量 → 高剂量」</strong>：心脏灌注减剂量 1 条、CT 碘减量 2 条——是少打药→标准剂量，不是无造影剂→有造影剂。</li>
+      <li><strong>不是无→有、保留标注</strong>：肾脏多期相补全 2 条（输入含已有增强期相）、DCE 参数图 2 条（输入已是有造影剂的 DCE）、脑灌注参数图 1 条。</li>
+      <li><strong>空白保留</strong>：三、1（2）CT→MRI 生成有造影剂序列为 0 条，现有 6 条全是无造影剂序列。</li>
+      <li><strong>双归属只计一次</strong>：SynthRAD2023/2025（含 CBCT 赛道）、ResViT、TuLaBM（脑+肝）、乳腺低剂量/零剂量对照、双向合成等。</li>
+      <li><strong>非原始研究标注</strong>：综述、基准、社论、监管记录、试验注册、理论、特征级补全共 20 余条留在所属方向内，计数含这些条目，引用时注意。</li>
+      <li>待拍板口径：定量成像中 DCE 参数图输入已含造影剂；CBCT→CT 为同族，现放三、6 并标注。</li>
+    </ul>
+  </div>
+
+  <h2>三个最该记住的数字</h2>
+  <div class="card verdict">
+    <ul class="tight" style="margin-bottom:0">
+      <li><strong>小病灶是无造影剂合成的硬伤。</strong>1/4 剂量脑 MRI 读片：&gt;10 mm 病灶敏感度 83%，全部尺寸只有 56%（Bône et al. 2022）。</li>
+      <li><strong>图像像 ≠ 剂量对。</strong>SynthRAD2023 中图像相似度与剂量精度无显著相关；SynthRAD2025 质子 gamma 约 85%，远低于光子的 &gt;98%（<a href="https://arxiv.org/abs/2403.08447" target="_blank" rel="noopener">SynthRAD2023</a>；<a href="https://arxiv.org/abs/2605.13555v1" target="_blank" rel="noopener">SynthRAD2025 预印本</a>）。</li>
+      <li><strong>SSIM 高 ≠ 信息保真。</strong>前列腺超声→MRI 的 SSIM &gt;0.85，却丢失约一半影像组学特征（Salmanpour et al., arXiv 2024，<a href="https://arxiv.org/pdf/2403.18651" target="_blank" rel="noopener">预印本</a>）。</li>
+    </ul>
+  </div>
+
+  <h2>全景分布</h2>
+  <p class="sub">本索引构成（按四大类目录收录口径，非全领域计量；2026 年含在线优先/预印本，引用前核对正式卷期）。点类别条可在论文库中只看该类；标题随论文库分组标题的修改同步。</p>
+  <div class="grid2">
+    <div class="card"><h3 style="margin-top:0">按类别</h3><div class="bars" id="catBars"></div></div>
+    <div class="card"><h3 style="margin-top:0">按年份</h3><div class="bars" id="yearBars"></div>
+    <p class="small" style="margin-bottom:0">2024 年后扩散、流匹配与基础模型集中出现；尚无证据表明它们在剂量/诊断终点上优于 GAN。</p></div>
+  </div>
+
+  <h2>三、4（2）普通 B 超 → 造影 / 弹性 / 多普勒（扩检记录）</h2>
+  <p class="sub">2026-12-23 按要求扩大范围重查：中文期刊与会议、专利、预印本、「无造影剂灌注 / 虚拟弹性 / 缺失模态补全」等不同叫法、更多器官（肝、肾、前列腺、胎盘、淋巴结、心脏灌注等），并对 Chen 2025、Lai 2026、Yao 2023、Wildeboer 2020 做引用追踪。结论先说：<strong>真正新增的直接合成只有 3 篇</strong>（造影 1、弹性 1、多普勒 1），外加 1 篇特征级补全。这个方向不是没搜到，是真实体量就这么小——扩宽语言、器官和叫法后，大多是重新找到已知那几篇，或是输入里含 RF/位移/超快信号的物理重建（普通 B 超帧里没有那些信息）。</p>
+  <div class="grad">
+    <div class="g2"><div class="tag">B 超 → 造影超声 CEUS</div><h3>3 篇（扩检 +1）</h3><p>Chen 2025（7 中心 1,030 例，外部 SSIM 0.84–0.88）与 Lai 2026（甲状腺三期，外部 SSIM 0.89）之外，新增傅力嘉等 2026 中文期刊乳腺伪 CEUS（677 例，融合诊断 AUC 0.930 vs 单 B 超 0.868；但没报 SSIM/读片真实感）。肝、肾、乳腺以外的单独合成、时间-强度曲线、灌注参数图、全动态 cine 合成仍未找到。</p></div>
+    <div class="g1"><div class="tag">B 超 → 弹性成像</div><h3>8 篇（扩检 +1）</h3><p>三条线里最密。Yao 2023（4,580 例/15 中心）最大，Lu 2026 甲状腺含前瞻性验证集；新增李洋等 2024 中文期刊乳腺应变弹性（1,336 组，西京医院，NCC 0.70、读片真实感 0.49）。肝纤维化、肾、肌肉的虚拟弹性图像合成仍未找到（「virtual elastography」肝脏命中多为 MR 扩散虚拟 MRE，不属超声）。</p></div>
+    <div class="g3"><div class="tag">B 超 → 多普勒 / 微血管</div><h3>3 篇 + 特征级 1 篇（扩检 +2）</h3><p>此前正向只有 2 篇 MICCAI 会议论文（心脏、胎儿）；新增 Guo 等 2025 肝脏肿瘤 B 超→彩色多普勒期刊论文（359 例，缺失模态框架，补全后 AUC 0.92 vs 全模态 0.95），以及 Er 等特征级补全（补多普勒+弹性特征、不生成图像，单独标注）。B 超→微血管成像（SMI）、B 超→频谱多普勒、B 超→光声仍是空白。</p></div>
+  </div>
+  <p style="margin-top:14px"><button class="chip" data-cat-jump="us-bmode">在论文库看三、4（2）全部 17 条 →</button></p>
+
+  <h2>扩检新增 4 条（已入论文库，标「B 超高阶模态扩检新增」）</h2>
+  <div class="card" style="padding:6px 20px 14px">
+    <table class="cov-table">
+      <tr><th>工作</th><th>输入 → 输出</th><th>关键结果（原文报告值）</th></tr>
+      <tr><td><a href="https://cjournal.hep.com.cn/1005-202X/CN/PDF/10.3969/j.issn.1005-202X.2026.07.008" target="_blank" rel="noopener">傅力嘉等《基于跨模态生成与交叉注意力的乳腺超声诊断》</a><br><span class="small">中国医学物理学杂志 2026（中文）</span></td><td>B 超（分割病灶）→ 生成 CEUS，乳腺</td><td>677 例；融合 AUC 0.930 vs 单 B 超 0.868。摘要未报 SSIM/读片，中心数未注明</td></tr>
+      <tr><td><a href="https://chaosheng.cma-cmc.com.cn/CN/10.3877/cma.j.issn.1672-6448.2024.06.003" target="_blank" rel="noopener">李洋等《基于深度学习的乳腺超声应变弹性图像生成模型的应用研究》</a><br><span class="small">中华医学超声杂志（电子版）2024（中文）</span></td><td>灰阶 B 超 → 应变弹性图，乳腺</td><td>1,336 组（西京医院）；NCC 0.70±0.08，读片真实感 0.49，Tsukuba kappa 0.61 vs 真实 0.57</td></tr>
+      <tr><td><a href="https://pubmed.ncbi.nlm.nih.gov/40188576/" target="_blank" rel="noopener">Guo et al., Towards robust multimodal ultrasound classification for liver tumor diagnosis</a><br><span class="small">Comput Methods Programs Biomed 2025</span></td><td>B 超 → 彩色多普勒（及反向），肝肿瘤</td><td>359 例单中心；生成图 PSNR &gt;20、MS-SSIM &gt;0.7；补全后准确率 87.10%、AUC 0.92（全模态 88.57%、0.95）</td></tr>
+      <tr><td><a href="https://link.springer.com/chapter/10.1007/978-3-032-09513-8_28" target="_blank" rel="noopener">Er et al., Feature Imputation for Missing Modalities in Multimodal Ultrasound Model</a><br><span class="small">MLMI 2025 / Springer 2026（特征级，无图像）</span></td><td>B 超特征 → 补全多普勒+弹性特征，乳腺/甲状腺/肝</td><td>三器官诊断准确率/鲁棒性提升；具体数字在付费全文，索引摘要未给出</td></tr>
+    </table>
+  </div>
+  <p class="small">去重说明：Yu 等 Research Square 2022 是 Yao 2023 的预印本、Yao 2025 Springer 章节是同一数据的再呈现，均不重复计数。中国超声医学杂志、中华超声影像学杂志、临床超声医学杂志、医学影像学杂志、中国医学影像技术、声学学报中未检出直接合成论文（命中均为常规 CEUS+弹性临床研究或专利）；中文的活跃主要体现在专利上，见下。</p>
+
+  <h2>邻近功能合成（扩检找到，但不计入三、4（2）直接合成）</h2>
+  <p class="sub">下面这些输入里含有普通 B 超帧之外的信息（RF/IQ、位移场、超快/多角度数据、造影微泡），或输出不是可看的高阶模态图像。按课题口径不进主索引，列在这里供选题参考——它们恰恰说明：物理信息越完整，合成越可信；只剩一张 B 超图时，合成的是统计相关（Zhou 2026 理论）。</p>
+  <div class="card" style="padding:6px 20px 14px">
+    <table class="cov-table">
+      <tr><th>工作</th><th>输入 → 输出</th><th>为何不算直接合成</th></tr>
+      <tr><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13588311/" target="_blank" rel="noopener">Zhang et al., SMURF 自监督应变弹性（Ultrasonics 2026）</a></td><td>B 超环（RF 导出）→ 轴向+侧向应变，颈动脉斑块</td><td>需要心动周期序列与位移追踪，非单帧 B 超；速度比 GPU 拉格朗日应变成像快 78%</td></tr>
+      <tr><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11058507/" target="_blank" rel="noopener">张晓等《基于半监督神经网络的弹性模量分布重建》（生物医学工程学杂志 2024）</a></td><td>RF 追踪位移 → 弹性模量图</td><td>输入是位移场；体模 MAE/MRE ≈3%（半监督）vs ≈5%（全监督）</td></tr>
+      <tr><td><a href="https://par.nsf.gov/servlets/purl/10618839" target="_blank" rel="noopener">Tuladhar et al., 弹性模量重建（J Med Imaging 2025）</a></td><td>位移场 → 模量图（仿真）</td><td>仅仿真，MAPE 0.32%/0.39%</td></tr>
+      <tr><td><a href="https://pubmed.ncbi.nlm.nih.gov/40704862/" target="_blank" rel="noopener">Duroy et al., 虚拟场法弹性模量成像（Ultrasonic Imaging 2025）</a></td><td>内部位移+施力 → 杨氏模量图，乳腺</td><td>物理反演非学习合成；癌/纤维腺瘤模量比 ≈6.61/4.57</td></tr>
+      <tr><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13087280/" target="_blank" rel="noopener">Sheibani-Asl et al., B 超合成 RF 做定量超声（Sci Rep 2026）</a></td><td>B 超 → 合成 RF → QUS 特征，乳腺</td><td>输出是 RF/定量特征不是高阶图像；152 例，合成 QUS 分类 81±7% vs 真实 82±6%</td></tr>
+      <tr><td><a href="https://arxiv.org/pdf/2511.14071" target="_blank" rel="noopener">Cai et al., 超分辨功能超声（arXiv 2025 / NeuroImage 2026）</a></td><td>无造影超快多普勒 → 超分辨 ULM 样图，大鼠脑</td><td>输入是超快多普勒数据；25 µm、4–7× 分辨率</td></tr>
+      <tr><td><a href="https://pubmed.ncbi.nlm.nih.gov/42076995/" target="_blank" rel="noopener">Kim et al., SONIC 微血管成像蒸馏（2026）</a></td><td>有限多普勒帧 → 高质量血管图</td><td>输入已是多普勒数据，替代 SVD 杂波滤波</td></tr>
+      <tr><td><a href="https://wulixb.iphy.ac.cn/pdf-content/10.7498/aps.71.20220954.pdf" target="_blank" rel="noopener">隋怡晖等《GAN 加速超分辨率超声定位显微成像》（物理学报 2022）</a></td><td>超快 CEUS 帧 → ULM 微血管图，大鼠脑</td><td>仍用造影微泡；≈10 µm，采集时间减半</td></tr>
+      <tr><td><a href="https://ar5iv.labs.arxiv.org/abs/1810.00322" target="_blank" rel="noopener">Feigin et al., 单侧声速反演（IEEE TBME）</a>；<a href="https://cris.fau.de/publications/357018414/?lang=en_GB" target="_blank" rel="noopener">Khun 博士论文 2025</a></td><td>原始通道 / 平面波 RF·IQ → 声速图</td><td>弹性替代量，但输入是原始数据；仿真 RMSE ≈20.96 m/s</td></tr>
+      <tr><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12455677/" target="_blank" rel="noopener">Liu et al., AI-UT 衰减成像（IEEE TUFFC 2025）</a></td><td>60 角度 RF（乳腺声学 CT）→ 衰减图</td><td>多角度断层数据，非普通 B 超</td></tr>
+      <tr><td><a href="https://www.mt.rub.de/deeph-for-fast-harmonic-ultrasound-imaging-published/" target="_blank" rel="noopener">Fouad et al., DeepH 单发谐波成像（IEEE TUFFC 2023）</a></td><td>单发 IQ/RF → 谐波图</td><td>输入是原始信号；CNR 与脉冲反相相当、帧率约 3×</td></tr>
+    </table>
+  </div>
+
+  <h2>专利与厂商（不计入论文数）</h2>
+  <div class="card">
+    <ul class="tight" style="margin-bottom:0">
+      <li>飞利浦/Wildeboer 家族：<a href="https://patentimages.storage.googleapis.com/94/fc/18/adaa89b81cd9e8/EP3754558A1.pdf" target="_blank" rel="noopener">EP3754558A1</a>（2020）、<a href="https://patents.justia.com/patent/12369887" target="_blank" rel="noopener">US 12,369,887</a>（2025 年授权）——B 超→合成弹性+置信图。</li>
+      <li><a href="https://patentimages.storage.googleapis.com/14/09/f5/299df7bb503880/CN116681790A.pdf" target="_blank" rel="noopener">CN116681790A</a>（脉得智能，2023）灰阶+血流图→CEUS 的 GAN 生成。</li>
+      <li>CN121544731B《基于扩散模型的跨模态超声造影图像生成》B 超→CEUS（多尺度结构感知+KAN-Mamba；索引链接为代理地址，未在此给出，引用前按专利号核对）。</li>
+      <li><a href="https://patentimages.storage.googleapis.com/1b/13/21/0d37dd24b15b29/CN113768546A.pdf" target="_blank" rel="noopener">CN113768546A</a>（上海市第六人民医院，2021）USE-GAN B 超→弹性图（甲状腺/肝/乳腺/前列腺）。</li>
+      <li><a href="https://eureka.patsnap.com/patent/CN123015750A" target="_blank" rel="noopener">CN123015750A</a> 内镜超声虚拟弹性（区域硬度分布先验库）；<a href="https://eureka.patsnap.com/patent-CN119130812A" target="_blank" rel="noopener">CN119130812A</a> 扩散无造影超分辨（红细胞功率多普勒→超分辨图）。</li>
+      <li>谐波成像专利 US12832273B2、US20240378496；佳能 3rd Harmonic Imaging 为设备 AI 滤波，属增强非合成。专利法律状态与是否已落地产品未核实。</li>
+    </ul>
+  </div>
+  <p class="small">扩检后仍可能漏掉：知网/万方独有、无索引摘要的中文论文，中华医学会超声医学分会等中文会议论文集，RSNA/ECR/IUS 付费墙摘要，迈瑞/GE/西门子/飞利浦/佳能未公开的厂商功能，中文学位论文库。证据等级提醒：这一小类 GAN 仍是主力，扩散只出现在多普勒心超；多中心回顾性 2 篇（Yao、Chen），含前瞻性验证集 1 篇（Lu）；读片试验测的多是「分不分得清、AUC 齐不齐」，合成的灌注/硬度/血流本身是否真实，无人系统测过；无公开的 B 超+CEUS/弹性配对基准，无获批的虚拟模态产品。</p>
+</section>
+
+<!-- ============ 覆盖与空白 ============ -->
+<section class="panel" id="panel-coverage" role="tabpanel">
+  <h2>覆盖地图：找全了吗？没有——缺口在这里</h2>
+  <p class="sub">2026-12-23 跨模态补检 + B 超高阶模态扩检（中文期刊/专利/缺失模态框架）后的饱和度评估。主流方向再搜收益很低；整块方向看似空白。任何人声称「找全了」都不可信。</p>
+  <div class="card" style="padding:6px 20px 14px">
+    <table class="cov-table">
+      <tr><th>方向</th><th>饱和度</th><th>证据质量</th></tr>
+      <tr><td>MRI→CT（放疗/PET 衰减校正）</td><td>饱和，已部署</td><td>最强：多中心挑战、剂量/gamma、商业验证；质子、胸腹、术后仍弱</td></tr>
+      <tr><td>CBCT→CT（同族）</td><td>饱和</td><td>图像指标强、挑战中有剂量终点；比 MRI→CT 容易</td></tr>
+      <tr><td>一、二：MRI/CT 无造影剂→有造影剂</td><td>脑/乳腺/肝饱和，冷门器官薄</td><td>减剂量最强；零剂量概念验证；胰腺/胎盘/垂体看似空白</td></tr>
+      <tr><td>CT→MRI</td><td>中等偏薄</td><td>小样本回顾性，读片/下游指标；无诊断等效证据</td></tr>
+      <tr><td>MRI→PET（脑）</td><td>中等，增长中</td><td>队列 ≤1,009 例，SUVR/阳性判定；分诊级，单示踪剂偏倚</td></tr>
+      <tr><td>CT→PET（肿瘤）</td><td>中等</td><td>图像指标 + 病灶分类；信息缺口根本性存在，幻觉未前瞻量化</td></tr>
+      <tr><td>PET→CT（衰减校正）</td><td>薄到中等</td><td>小样本，HU/SUV 误差；合理的小众用途</td></tr>
+      <tr><td>三、4（2）B 超→造影/弹性/多普勒</td><td>极薄，扩检后仍薄</td><td>直接合成 14 篇：弹性 8、CEUS 3、多普勒 3；中文仅 2 篇期刊论文，活跃在专利；多中心 2 篇、前瞻验证集 1 篇</td></tr>
+      <tr><td>超声→MRI/CT/X 线</td><td>薄</td><td>器官试点、体模/仿真；影像组学丢失警告</td></tr>
+      <tr><td>CT/MRI→超声</td><td>薄</td><td>配准/数据增强驱动，体模与有限配对</td></tr>
+      <tr><td>X 线→CT</td><td>方法中等，临床薄</td><td>多为 DRR 合成投影；真实配对（AXON）是关键一步；无剂量/诊断试验</td></tr>
+      <tr><td>SPECT 合成</td><td>近乎空白</td><td>一个癫痫项目组；CT→SPECT 在检索中为空</td></tr>
+      <tr><td>眼底→OCT、MRI↔组织学</td><td>小众</td><td>各一个项目组，下游/图灵测试级证据</td></tr>
+      <tr><td>超声→PET、X 线→MRI、OCT→眼底</td><td>看似空白</td><td>未找到可核实的项目</td></tr>
+    </table>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card"><h3 style="margin-top:0">一、二的空白（未找到）</h3>
+      <ul class="tight" style="margin-bottom:0">
+        <li>胰腺、胎盘/胎儿、垂体、钆剂肺 MRI 虚拟增强</li>
+        <li>B 超→微血管成像（SMI/MVI）、B 超→频谱多普勒、B 超→光声、CEUS 时间-强度曲线/灌注参数图/全动态 cine 合成（扩检后仍未找到）</li>
+        <li>肝纤维化/肾/肌肉/前列腺虚拟弹性图像合成；肝/肾/胎盘/淋巴结伪 CEUS；虚拟增强专用基础模型</li>
+      </ul></div>
+    <div class="card"><h3 style="margin-top:0">后续检索仍会漏掉的</h3>
+      <p style="margin-bottom:0">知网/万方独有、无索引摘要的中文论文与中文会议论文集（B 超高阶模态扩检已查中文期刊索引与专利，仍可能漏）；MICCAI/ISBI 工作坊未索引论文；ISMRM/RSNA/ECR/IUS 付费墙摘要；厂商未公开功能与白皮书；中文学位论文；阴性/零结果；索引抓取之后的 2026 预印本。「看似空白」指本轮未找到，不等于证明不存在。</p></div>
+  </div>
+</section>
+
+<details class="caveats">
+  <summary>检索口径与未核实项（引用前请看）</summary>
+  <div class="callout" style="margin-top:12px">
+  <strong>使用本页前请注意</strong>
+  <ul class="tight" style="margin-bottom:0">
+    <li>来源为网络搜索索引读取（2026-12-22 两轮 + 12-23 B 超高阶模态深挖与扩检、跨模态补检；12-24 四大类目录核对），未逐一打开全文核验；付费墙论文只读摘要/索引片段，关键数字为原文报告值。扩检新增条目的中心数/外部验证（傅力嘉、Guo）与特征级补全数字（Er）摘要未给出，条目中已注明。</li>
+    <li>预印本（arXiv / Research Square / medRxiv 等）与会议摘要证据等级低于期刊论文，条目出处中已标注；多篇 2026 年条目为在线优先/未来卷期，正式引用信息待核。作者栏标「—」的是索引未捕获第一作者。</li>
+    <li>少数条目经二手摘要转引（条目中注明 via secondary summary / 索引记录），引用前必须核对原始论文；SynthRAD2025 获胜团队架构、FDA/CE 之外的监管状态未核实。</li>
+    <li>覆盖为搜索索引可见文献（B 超高阶模态已扩至中文期刊与专利；其余方向仍以英文为主）。「看似空白」指本轮未找到，不等于证明不存在；知网/万方独有文献、付费会议论文集与厂商文件会被低估。专利的法律状态与是否落地产品未核实。</li>
+  </ul>
+  </div>
+</details>
+<footer>低阶 → 高阶医学图像生成文献索引 · 共 198 条 · 2018–2026 · 数字均为原文报告值，引用前请核对原文。</footer>
+
+</div>
+<script>window.CAT_TITLES_SAVED={};</script>
+<script>
+var PAPERS=[{"t": "Predicting Contrast Agent Enhancement with Deep Convolution Networks", "meta": "Christen et al., ISMRM 2018", "y": 2018, "cat": "mri-brain", "mod": "MRI brain tumor", "method": "CNN from T1/T2/T2*/DWI pre-contrast", "key": "Early feasibility; large vessels/tumor enhancement reproduced, smoothing noted", "url": "https://cds.ismrm.org/protected/18MProceedings/PDFfiles/3493.html", "tags": ["CNN / U-Net"], "must": false, "round": 1, "kind": "零剂量合成"}, {"t": "Can Virtual Contrast Enhancement in Brain MRI Replace Gadolinium?: A Feasibility Study", "meta": "Kleesiek et al., *Investigative Radiology* 2019", "y": 2019, "cat": "mri-brain", "mod": "MRI glioma/healthy, 116 datasets", "method": "Bayesian DL, 10-channel multiparametric pre-contrast", "key": "Sens 91.8%, spec 91.2%, AUC 0.969, SSIM 0.872; blurry ring enhancement, false positives, missed small vessels; radiologists discriminated real vs virtual 80–90%", "url": "https://pubmed.ncbi.nlm.nih.gov/31261293/", "tags": [], "must": true, "round": 1, "kind": "零剂量合成"}, {"t": "Contrast-enhanced MRI synthesis using dense-dilated residual convolutions based 3D network toward elimination of gadolinium in neuro-oncology", "meta": "Osman et al., *J Appl Clin Med Phys* 2023", "y": 2023, "cat": "mri-brain", "mod": "MRI glioma, BraTS 2021 (1251 pts)", "method": "3D dense-dilated residual U-Net, T1/T2/FLAIR", "key": "Near-indistinguishable normal brain; tumor regions inferior, model over-fits normal tissue", "url": "https://aapm.onlinelibrary.wiley.com/doi/10.1002/acm2.14120?af=R%2Falexander+f.+i.+osman+nissren+m.+tamam%2F", "tags": ["CNN / U-Net"], "must": false, "round": 1, "kind": "零剂量合成"}, {"t": "The Brain Tumor Segmentation (BraTS) Challenge 2023: Brain MR Image Synthesis for Tumor Segmentation (BraSyn)", "meta": "Li et al., arXiv/MICCAI 2023–2024", "y": 2024, "cat": "app", "mod": "MRI brain tumor benchmark", "method": "Missing-modality synthesis benchmark (1251 train/219 val/570 test)", "key": "Evaluation = SSIM (tumor+healthy) + downstream segmentation Dice (ET/TC/WT), utility over aesthetics", "url": "https://pubmed.ncbi.nlm.nih.gov:443/37608932/", "tags": [], "must": true, "round": 1, "kind": "综述/基准", "audit": "BraSyn 基准/挑战报告，归附录「综述与基准」，不计入脑部原始研究。"}, {"t": "BraSyn 2023 challenge: Missing MRI synthesis and the effect of different learning objectives", "meta": "Baltruschat et al., arXiv 2024", "y": 2024, "cat": "app", "mod": "MRI brain", "method": "Pix2Pix with varied image-quality losses", "key": "Loss choice significantly affects synthesis quality", "url": "https://arxiv.org/pdf/2403.07800", "tags": ["GAN"], "must": false, "round": 1, "kind": "零剂量合成", "audit": "BraSyn 参赛方法分析，归附录「综述与基准」。"}, {"t": "Synthesizing Contrast-Enhanced MR Images from Noncontrast MR Images Using Deep Learning", "meta": "Murugesan et al., *AJNR* 2024", "y": 2024, "cat": "mri-brain", "mod": "MRI primary brain tumor, BraTS 2019 (335)", "method": "Residual inception DenseNet (T1c-ET), joint synthesis + enhancing-tumor segmentation, FLAIR/T1/T2", "key": "SSIM 0.91; enhancement predicted accurately in 88.8% (reader score 2–3/3), Fleiss κ 0.61", "url": "https://www.ajnr.org/content/45/3/312", "tags": [], "must": false, "round": 1, "kind": "零剂量合成"}, {"t": "CAVM: Conditional Autoregressive Vision Model for Contrast-Enhanced Brain Tumor MRI Synthesis", "meta": "Gui et al., MICCAI 2024", "y": 2024, "cat": "mri-brain", "mod": "MRI brain tumor, BraSyn-2023", "method": "Autoregressive transformer, dose-variant/invariant tokens, gradual virtual dose increase", "key": "Outperformed prior synthesis baselines on BraSyn-2023", "url": "https://papers.miccai.org/miccai-2024/paper/1909_paper.pdf", "tags": ["Transformer", "自回归"], "must": false, "round": 1, "kind": "零剂量合成"}, {"t": "Controllable Flow Matching for 3D Contrast-Enhanced Brain MRI Synthesis from Non-Contrast Scans", "meta": "—, 2025 (as indexed)", "y": 2025, "cat": "mri-brain", "mod": "MRI glioma, BraTS2023 + in-house", "method": "One-step flow matching with tumor-delineation constraint", "key": "State-of-the-art generation + tumor delineation vs GAN/diffusion baselines per abstract", "url": "https://paper-snitch.unimore.it/paper/204/pdf/", "tags": ["流匹配 / 桥匹配"], "must": false, "round": 1, "kind": "零剂量合成"}, {"t": "Interactive Gadolinium-Free MRI Synthesis: A Transformer with Localization Prompt Learning", "meta": "Li & Su, arXiv 2025", "y": 2025, "cat": "mri-brain", "mod": "MRI tumor", "method": "Transformer + localization prompts / fuzzy prompt generation", "key": "Radiologist prompt at inference to fix tumor-boundary distortion", "url": "https://arxiv.org/html/2503.01265v1", "tags": ["Transformer"], "must": false, "round": 1, "kind": "零剂量合成"}, {"t": "D3M: Deformation-Driven Diffusion Model for Synthesis of Contrast-Enhanced MRI with Brain Tumors", "meta": "Pang et al., MICCAI 2025", "y": 2025, "cat": "mri-brain", "mod": "MRI brain tumor", "method": "Diffusion + spatial deformation correcting false ± enhancement + auxiliary enhancing-tumor segmentation", "key": "Outperformed existing methods on two public datasets; reframes errors as subcomponent misinterpretation", "url": "https://papers.miccai.org/miccai-2025/0209-Paper1331.html", "tags": ["扩散模型"], "must": false, "round": 1, "kind": "零剂量合成"}, {"t": "Synthesizing Accurate and Realistic T1-Weighted Contrast-Enhanced MR Images Using Posterior-Mean Rectified Flow", "meta": "Brandstötter & Kobler, SASHIMI@MICCAI 2025", "y": 2025, "cat": "mri-brain", "mod": "MRI brain, 7196 paired volumes (BraTS 2023–2025)", "method": "3D residual U-Net posterior-mean + rectified-flow refiner", "key": "Axial FID −68.7% vs posterior-mean baseline at +27% MSE — explicit perception–distortion trade-off", "url": "https://lacuna.tiptreesystems.com/work/synthesizing-accurate-and-realistic-t1-weighted-contrast", "tags": ["CNN / U-Net", "流匹配 / 桥匹配"], "must": false, "round": 1, "kind": "零剂量合成"}, {"t": "TuLaBM: Tumor-Biased Latent Bridge Matching for Contrast-Enhanced MRI Synthesis", "meta": "—, arXiv 2026 (as indexed)", "y": 2026, "cat": "mri-brain", "mod": "MRI brain (BraSyn) + liver (in-house)", "method": "Latent Brownian bridge matching + tumor-biased attention + boundary loss", "key": "Whole-image SSIM 92.40%, tumor SSIM 88.66%, 0.097 s/image; zero-shot liver generalization", "url": "https://arxiv.org/pdf/2603.19386", "tags": ["Transformer", "流匹配 / 桥匹配"], "must": false, "round": 1, "kind": "零剂量合成", "audit": "以脑部（BraSyn）为主、肝脏为零样本泛化验证，只计脑部，不在肝脏重复计数。"}, {"t": "Multi-Sequence Guided Generation of Contrast-Enhanced Magnetic Resonance Imaging Using Diffusion Models", "meta": "—, 2026", "y": 2026, "cat": "mri-brain", "mod": "MRI brain tumor, BraTS 2021", "method": "Difference-aware discrepancy map + ControlNet-guided diffusion (T1+T2 or T1+FLAIR)", "key": "Highest PSNR/NCC vs baselines; T1+FLAIR cleaner lesion localization than T1+T2", "url": "https://pubmed.ncbi.nlm.nih.gov/42351879/", "tags": ["扩散模型"], "must": false, "round": 1, "kind": "零剂量合成"}, {"t": "BrainGAN Framework for Generating Synthetic Contrast-Enhanced Multisequence MRI in Brain Metastases", "meta": "—, 2026", "y": 2026, "cat": "mri-brain", "mod": "MRI brain metastases", "method": "Pix2PixHD/CycleGAN/C-CycleGAN/CGAN, boundary-aware inputs; CE-T1 + CE-FLAIR", "key": "Pix2PixHD best (SSIM 0.90); visual Turing accuracy 61.4%", "url": "https://pubmed.ncbi.nlm.nih.gov/42423850/", "tags": ["GAN", "CycleGAN"], "must": false, "round": 1, "kind": "零剂量合成"}, {"t": "A Denoising Diffusion Probability Model for T1W contrast-enhanced Synthesis based on multi-parametric MRI", "meta": "—, ISMRM 2024", "y": 2024, "cat": "mri-brain", "mod": "MRI brain metastases, 160 pts", "method": "DDPM from T1/T1-map/SWI/QSM", "key": "SSIM 0.78, beat U-Net comparator", "url": "https://cds.ismrm.org/protected/24MProceedings/PDFfiles/1753_AOgdmKRTc.html", "tags": ["扩散模型"], "must": false, "round": 1, "kind": "零剂量合成"}, {"t": "Spatio-Temporal Mixture-of-Modality-Experts Diffusion for Quantitative DCE-MRI Synthesis from Incomplete MR Sequences", "meta": "—, arXiv 2026 (as indexed)", "y": 2026, "cat": "mri-brain", "mod": "MRI brain tumor, 386 pts", "method": "Conditional diffusion, modality-expert MoE, Swin backbone; synthesizes Ktrans/ve/vp maps", "key": "Lowest aggregate NMSE across 16 missing-modality scenarios", "url": "https://arxiv.org/pdf/2606.25535", "tags": ["扩散模型", "Transformer"], "must": false, "round": 1, "kind": "零剂量合成", "audit": "输出含 DCE 药代参数图（Ktrans/ve/vp），按脑部归类并标注定量性质。"}, {"t": "Knowledge-Guided Framework for Synthesizing Contrast-Dependent Data from Multi-Sequence Non-Contrast MRI", "meta": "—, *Diagnostics* 2026", "y": 2026, "cat": "mri-brain", "mod": "MRI cardiac LGE + brain CBV", "method": "KGSynth: knowledge estimator (lesion/anatomy) + style mapping", "key": "Cardiac SSIM 0.567, brain CBV SSIM 0.697; better lesion delineation than baselines", "url": "https://pubmed.ncbi.nlm.nih.gov/41750724/", "tags": [], "must": false, "round": 1, "kind": "零剂量合成", "audit": "同时做心脏延迟强化与脑血容量（CBV），按脑部计一次并标注多器官。"}, {"t": "Contrast-enhanced image synthesis using latent diffusion model for precise online tumor delineation in MRI-guided adaptive radiotherapy for brain metastases", "meta": "Ma et al., *Phys Med Biol* 2025", "y": 2025, "cat": "mri-brain", "mod": "MRI brain metastases, MR-guided adaptive RT", "method": "ControlNet latent diffusion + personalised transfer + DDIM inversion, T2/FLAIR → synthetic T1CE", "key": "Delineation Dice 0.93 vs 0.86 without synthesis", "url": "https://pubmed.ncbi.nlm.nih.gov/40562071/", "tags": ["扩散模型"], "must": false, "round": 2, "kind": "零剂量合成"}, {"t": "An Efficient 3D Latent Diffusion Model for T1-contrast Enhanced MRI Generation (T1C-RFlow)", "meta": "Eidex et al., *Biomed Phys Eng Express* 2026", "y": 2026, "cat": "mri-brain", "mod": "MRI brain, BraTS 2024 GLI/MEN/MET (~4096)", "method": "3D latent rectified flow", "key": "SSIM 0.91–0.94; 6.9 s/volume vs 37.7 s latent DDPM", "url": "https://arxiv.org/pdf/2509.24194", "tags": ["流匹配 / 桥匹配"], "must": false, "round": 2, "kind": "零剂量合成"}, {"t": "Conditional Generative Models for Contrast-Enhanced Synthesis of T1W and T1 Maps in Brain MRI", "meta": "Piening et al., ISBI 2025 / arXiv:2410.08894", "y": 2025, "cat": "mri-brain", "mod": "MRI brain, n=90; T1 maps vs T1w", "method": "Diffusion (Palette) + flow-matching posterior sampling (50 samples) for uncertainty", "key": "Uncertainty–error Pearson r=0.63–0.68; T1 maps beat T1w on enhancement Dice; deterministic U-Net best average SSIM but catastrophic local failures", "url": "https://github.com/MoePien/NeuralContrastEnhancement", "tags": ["扩散模型", "流匹配 / 桥匹配"], "must": true, "round": 2, "kind": "零剂量合成", "audit": "同时合成 T1 加权像与 T1 定量图，按脑部归类并标注。"}, {"t": "Solak et al. — CycleGAN virtual contrast enhancement in brain MRI (exact title not in index snippet)", "meta": "Solak et al., *Academic Radiology* 2025", "y": 2025, "cat": "mri-brain", "mod": "MRI brain, n=81", "method": "CycleGAN", "key": "SSIM 0.58–0.80 exact title not captured in index snippet — verify before citing", "url": "https://pubmed.ncbi.nlm.nih.gov/39694785/", "tags": ["CycleGAN"], "must": false, "round": 2, "kind": "零剂量合成"}, {"t": "Tripartite-GAN: Synthesizing liver contrast-enhanced MRI to improve tumor detection", "meta": "Zhao et al., *Medical Image Analysis* 2020", "y": 2020, "cat": "mri-liver", "mod": "MRI liver tumor, 265 subjects", "method": "Attention generator + discriminator + R-CNN detector, end-to-end", "key": "PSNR 28.8, tumor detection accuracy 89.4%; synthesis and detection promote each other", "url": "https://pubmed.ncbi.nlm.nih.gov/32375101/", "tags": ["GAN", "Transformer", "CNN / U-Net"], "must": true, "round": 1, "kind": "零剂量合成"}, {"t": "Deep learning-based generation of synthetic multiphasic MRI in hepatocellular carcinoma and cirrhosis", "meta": "—, *JHEP Reports* 2026", "y": 2026, "cat": "mri-liver", "mod": "MRI liver HCC/cirrhosis, 533 exams", "method": "3D CycleGAN, pre-contrast T1+T2 → arterial/portal/delayed/hepatobiliary", "key": "SSIM 0.86±0.03, Dice 0.97±0.05; LI-RADS feature accuracy 0.76–0.86; single-center proof of concept", "url": "https://pmc.ncbi.nlm.nih.gov:443/articles/PMC13251683/", "tags": ["GAN", "CycleGAN"], "must": false, "round": 1, "kind": "零剂量合成"}, {"t": "Virtual Multi-Phase Contrast Enhanced Liver MRI Using Deep Learning for Evaluating Hepatocellular Carcinoma", "meta": "—, 2026", "y": 2026, "cat": "mri-liver", "mod": "MRI liver HCC, 717 pts", "method": "DL multi-phase synthesis (arterial→hepatobiliary)", "key": "HCC sens 0.880, spec 0.950, AUC 0.915, non-inferior to real CE-MRI per abstract; 0.2–0.6 s vs >20 min", "url": "https://pubmed.ncbi.nlm.nih.gov/41629748/", "tags": [], "must": false, "round": 1, "kind": "零剂量合成"}, {"t": "Using Machine Learning to Reduce the Need for Contrast Agents in Breast MRI through Synthetic Images", "meta": "Müller-Franzes et al., *Radiology* 2023", "y": 2023, "cat": "mri-breast", "mod": "MRI breast, 9751 exams/5086 pts", "method": "GAN (pix2pixHD-type): A simulated low-contrast input, B unenhanced T1/T2 only", "key": "Blinded discrimination 52/100 (A) vs 61/100 (B); A non-inferior lesion conspicuity, B inferior — zero-dose not reliable, dose reduction promising", "url": "https://pubs.rsna.org/doi/abs/10.1148/radiol.222211?journalCode=radiology&", "tags": ["GAN"], "must": true, "round": 1, "kind": "低剂量/零剂量对照", "audit": "同一研究含模拟低剂量与纯无造影剂两种输入对照；按器官计入乳腺，低剂量结论与「四」互为印证，不重复计数。"}, {"t": "Tumor-Attentive Segmentation-Guided GAN for Synthesizing Breast Contrast-Enhanced MRI Without Contrast Agents", "meta": "Kim et al., *IEEE J Transl Eng Health Med* 2022/2023", "y": 2023, "cat": "mri-breast", "mod": "MRI breast, local 306 + external 140", "method": "GAN + local discriminator + tumor segmentation task + edge maps, preT1→ceT1", "key": "SSIM 0.91, PSNR 54.80 dB (local test, as reported)", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9721354/", "tags": ["GAN"], "must": false, "round": 1, "kind": "零剂量合成"}, {"t": "Simulating dynamic tumor contrast enhancement in breast MRI using conditional generative adversarial networks", "meta": "—, *J Med Imaging* 2025", "y": 2025, "cat": "mri-breast", "mod": "MRI breast DCE", "method": "cGAN non-contrast T1 fat-sat → multi-timepoint DCE; SAMe multi-metric", "key": "Synthetic DCE usable for tumor detection/localization/segmentation; temporally coherent sequences", "url": "https://visualize.jove.com/40584874", "tags": ["GAN"], "must": false, "round": 1, "kind": "零剂量合成"}, {"t": "Multi-parametric MRI for Contrast Agent Free Breast DCE-MRI Synthesis", "meta": "Yan et al., MICCAI 2026", "y": 2026, "cat": "mri-breast", "mod": "MRI breast", "method": "cGAN + multi-scale enhancement consistency, T1 + multi-b DWI + ADC → multiple DCE phases", "key": "Best among prior methods on public + in-house data per abstract", "url": "https://papers.miccai.org/miccai-2026/0692-Paper1983.html", "tags": ["GAN"], "must": false, "round": 1, "kind": "零剂量合成"}, {"t": "Deep Learning to Simulate Contrast-Enhanced MRI for Evaluating Suspected Prostate Cancer", "meta": "Huang et al., *Radiology* 2025", "y": 2025, "cat": "mri-prostate", "mod": "MRI prostate, 567 pts, 3 centers", "method": "Pix2pix from T1/T2/DWI/ADC → DCE phase 2", "key": "MS-SSIM 0.82 internal, 0.71/0.69 external; PI-RADS κ 0.96; adding simulated CE upgraded 10.5% PI-RADS 3→4", "url": "https://pubmed.ncbi.nlm.nih.gov/39807983/", "tags": ["GAN"], "must": true, "round": 1, "kind": "零剂量合成"}, {"t": "Virtual Contrast-Enhanced Magnetic Resonance Images Synthesis for Patients With Nasopharyngeal Carcinoma Using Multimodality-Guided Synergistic Neural Network", "meta": "Li et al., *Int J Radiat Oncol Biol Phys* 2022", "y": 2022, "cat": "mri-nasopharynx", "mod": "MRI nasopharynx, 64 pts", "method": "MMgSN-Net fusing contrast-free T1+T2", "key": "SSIM 0.887, PSNR 33.17; 7-reader Turing accuracy 49.43% (≈ chance)", "url": "https://scholars.duke.edu/publication/1505208", "tags": [], "must": false, "round": 1, "kind": "零剂量合成"}, {"t": "Model Generalizability Investigation for GFCE-MRI Synthesis in NPC Radiotherapy Using Multi-institutional Patient-based Data Normalization", "meta": "Li et al., *IEEE J Biomed Health Inform* 2024 (as indexed)", "y": 2024, "cat": "mri-nasopharynx", "mod": "MRI nasopharynx, 7 institutions", "method": "MMgSN-Net, uni- vs multi-institution training, normalization", "key": "Uni-institution models dropped sharply externally; multi-institution + z-score improved generalizability", "url": "https://explore.openaire.eu/search/publication?articleId=doi_dedup___::4077745519a1c68a9350154c7c94dacf", "tags": [], "must": false, "round": 1, "kind": "零剂量合成"}, {"t": "Investigation of clinical applicability of deep learning-based virtual contrast-enhanced MRI for nasopharyngeal carcinoma patients", "meta": "Zeng et al., 2026 (as indexed)", "y": 2026, "cat": "mri-nasopharynx", "mod": "MRI nasopharynx, 333 pts/6 institutions; pretrained 1682/14", "method": "MMgSN-Net clinical acceptability stratification", "key": "Acceptability 95.6% T1/T2, 73.0% T3/T4 complex shape; T-stage discordance 8.4%; could avoid GBCA in 67.3% if stratified", "url": "https://radaislice.com/paper/doi/10.3389/fonc.2026.1859909", "tags": [], "must": false, "round": 1, "kind": "零剂量合成"}, {"t": "Toward Replacing Late Gadolinium Enhancement With Artificial Intelligence Virtual Native Enhancement for Gadolinium-Free Cardiovascular Magnetic Resonance Tissue Characterization in Hypertrophic Cardiomyopathy", "meta": "Zhang et al., *Circulation* 2021", "y": 2021, "cat": "mri-cardiac", "mod": "Cardiac MRI HCM, 1348 pts/4093 triplets", "method": "Multi-stream CNN/GAN from native T1 maps + cine → LGE-like VNE", "key": "Better image quality than LGE (blinded), lesion r 0.77–0.79; <1 s generation, 15-min native protocol", "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8378544", "tags": ["GAN", "CNN / U-Net"], "must": true, "round": 1, "kind": "零剂量合成"}, {"t": "Artificial Intelligence for Contrast-Free MRI: Scar Assessment in Myocardial Infarction Using Deep Learning-Based Virtual Native Enhancement", "meta": "—, *Circulation* 2023 (as indexed)", "y": 2023, "cat": "mri-cardiac", "mod": "Cardiac MRI MI, 912 pts/4271 datasets", "method": "GAN VNE from cine + native T1, 2 discriminators", "key": "Scar size R 0.89, transmurality R 0.84, detection accuracy 84% vs LGE", "url": "https://www.ahajournals.org/doi/10.1161/CIRCULATIONAHA.122.060137", "tags": ["GAN"], "must": false, "round": 1, "kind": "零剂量合成"}, {"t": "Predicting Late Gadolinium Enhancement of Acute Myocardial Infarction in Contrast-Free Cardiac Cine MRI Using Deep Generative Learning (CGE)", "meta": "—, 2024 (PMID 39253820)", "y": 2024, "cat": "mri-cardiac", "mod": "MRI cardiac acute MI, n=430, 3 centres", "method": "Cine-only → LGE-equivalent (no T1 map, distinct from VNE)", "key": "Scar-size r=0.79 internal / 0.80 external; sensitivity 91.3%, specificity 95.8%", "url": "https://www.ncbi.nlm.nih.gov/pubmed/39253820", "tags": [], "must": false, "round": 2, "kind": "零剂量合成"}, {"t": "Myocardial Scar Assessment Using AI-Powered Contrast-Free MRI: A Prospective Multicenter Study of Virtual Native Enhancement", "meta": "Zhang Q et al., *JACC* 2026 (via secondary summaries — verify primary paper)", "y": 2026, "cat": "mri-cardiac", "mod": "MRI cardiac chronic MI, prospective n=136, Leeds + Fuwai", "method": "Pretrained VNE (cine + T1 map)", "key": "Confident-case accuracy 94.4%, scar R=0.90; readers said LGE omittable in 69.7%; all-case accuracy ~81–88%", "url": "https://www.medscape.com/viewarticle/ai-method-detects-myocardial-infarction-scars-without-using-2026a1000qf6", "tags": [], "must": true, "round": 2, "kind": "零剂量合成"}, {"t": "Detection of myocardial ischemia in stress perfusion CMR with order-of-magnitude lower contrast dose enabled by multi-stage deep learning", "meta": "Youssef et al., *J Cardiovasc Magn Reson* 2025 (abstract)", "y": 2025, "cat": "low-gad", "mod": "MRI cardiac stress perfusion, dual-bolus, n=180 train / 30 test, 90% dose reduction", "method": "Multi-stage CNN myocardial blood-flow quantification", "key": "Beat Fermi deconvolution per-vessel (p<0.05). Dose reduction, not synthesis", "url": "https://www.journalofcmr.com/article/S1097-6647(24)01515-1/pdf", "tags": ["CNN / U-Net"], "must": false, "round": 2, "kind": "低剂量→全剂量", "audit": "90% 减剂量、且做心肌血流定量而非图像合成，归「四、1. 钆剂量削减（MRI）」，不计入心脏无造影剂合成。"}, {"t": "Towards Learning Contrast Kinetics with Multi-Condition Latent Diffusion Models (ContrastControlNet)", "meta": "Osuala et al., MICCAI 2024", "y": 2024, "cat": "mri-breast", "mod": "MRI breast DCE kinetics", "method": "Pre + text + time-conditioned latent diffusion (Stable Diffusion fine-tune) + Fréchet Radiomics Distance", "key": "Text conditioning did not consistently help", "url": "https://papers.miccai.org/miccai-2024/787-Paper3434.html", "tags": ["扩散模型"], "must": false, "round": 2, "kind": "零剂量合成"}, {"t": "Pre- to Post-Contrast Synthesis of Breast DCE-MRI using Latent Bridge Matching", "meta": "Amirrajab et al., arXiv 2026, MAMA-SYNTH", "y": 2026, "cat": "mri-breast", "mod": "MRI breast DCE, MAMA-SYNTH", "method": "Latent bridge matching pre → peak enhancement", "key": "Tumour-conditioned variant best (tumour SSIM 0.429 vs 0.355) but needs ground-truth masks at inference", "url": "https://arxiv.org/pdf/2608.10000.pdf", "tags": ["流匹配 / 桥匹配"], "must": false, "round": 2, "kind": "零剂量合成"}, {"t": "Where and How Much: Enhancement-Decomposed Flow Matching for Virtual Contrast-Enhanced Breast MRI (DecompCE)", "meta": "MICCAI 2026 satellite (MAMA-SYNTH)", "y": 2026, "cat": "mri-breast", "mod": "MRI breast, n=1506", "method": "Flow matching decomposed into spatial modulation × signed magnitude + endpoint consistency, single-step", "key": "Better tumour/enhancement correlation; global fidelity ≈ TransUNet. Closest to consistency VCE found — not a true consistency model", "url": "https://papers.miccai.org/miccai-2026-sat/paper/MAMA_SYNTH_014.pdf", "tags": ["流匹配 / 桥匹配"], "must": false, "round": 2, "kind": "零剂量合成"}, {"t": "MAMA-FLUX.2: Image-to-Image Synthesis of Post-Contrast Breast DCE-MRI", "meta": "Kwarciak & Wodzinski, MICCAI 2026 satellite", "y": 2026, "cat": "mri-breast", "mod": "MRI breast DCE, MAMA-SYNTH", "method": "FLUX.2-Klein-4B latent rectified-flow transformer + LoRA; tumour/foreground-weighted loss", "key": "Foundation-backbone adaptation for virtual contrast", "url": "https://papers.miccai.org/miccai-2026-sat/paper/MAMA_SYNTH_002.pdf", "tags": ["流匹配 / 桥匹配", "Transformer"], "must": false, "round": 2, "kind": "零剂量合成"}, {"t": "Privacy-preserving Virtual Contrast-enhanced MRI for Nasopharyngeal Carcinoma: A Multicenter Study (FL-VCE-MRI)", "meta": "—, *Int J Radiat Oncol Biol Phys* 2026", "y": 2026, "cat": "mri-nasopharynx", "mod": "MRI nasopharyngeal carcinoma, federated 14 centres n=2061 train; 25-centre external n=126", "method": "Federated virtual contrast enhancement", "key": "External MAE 45.85; weak centres improved 53.93→45.93; no significant difference vs Gd for diagnosis/staging/delineation per 10 clinicians", "url": "https://hub.hku.hk/handle/10722/380949", "tags": [], "must": true, "round": 2, "kind": "零剂量合成"}, {"t": "Liebert et al. — virtual contrast-enhanced breast MRI input-sequence study (exact title not in index snippet)", "meta": "Liebert et al., *European Radiology* 2025", "y": 2025, "cat": "mri-breast", "mod": "MRI breast, n=1064", "method": "Input-sequence comparison for virtual CE", "key": "T1+T2+multi-b DWI best input combination exact title not captured in index snippet — verify before citing", "url": "https://pubmed.ncbi.nlm.nih.gov/39455455/", "tags": [], "must": false, "round": 2, "kind": "零剂量合成"}, {"t": "Denoising Diffusion Probabilistic Model to Simulate Contrast-enhanced spinal MRI of Spinal Tumors: A Multi-Center Study", "meta": "—, *Academic Radiology* 2025", "y": 2025, "cat": "mri-spine", "mod": "MRI spine tumours, n=1195, 2 hospitals", "method": "DDPM from T1/T2/T2-FS → T1CE", "key": "External SSIM 0.78±0.10; reader sensitivity 94%, FDR 2%; CNR higher than real CE", "url": "https://pubmed.ncbi.nlm.nih.gov/40023741/", "tags": ["扩散模型"], "must": false, "round": 2, "kind": "零剂量合成"}, {"t": "Deep learning-based simulated contrast-enhanced MRI for rectal cancer evaluation: a multicenter study", "meta": "—, *Abdominal Radiology* 2025", "y": 2025, "cat": "mri-rectum", "mod": "MRI rectum, n=514, 3 centres", "method": "2D GAN, pre-contrast T1 → simulated CE-T1", "key": "SSIM 0.82, tumour Dice 0.86±0.14, 98% diagnostically suitable; AUC 0.66–0.69 vs real 0.70–0.77", "url": "https://link.springer.com/article/10.1007/s00261-025-05311-1", "tags": ["GAN"], "must": false, "round": 2, "kind": "零剂量合成"}, {"t": "Virtual gadolinium contrast enhancement MRI using deep learning GAN in rectal cancer: a proof-of-concept two-center study", "meta": "ISMRM 2024 abstract #5090", "y": 2024, "cat": "mri-rectum", "mod": "MRI rectum, n=697, 2 centres", "method": "GAN, 3-channel T1/T2/ADC best", "key": "T-staging comparable to real CE; conference-only, likely precursor to the 2025 multicenter paper", "url": "https://archive.ismrm.org/2024/5090_99k4CiQrY.html", "tags": ["GAN"], "must": false, "round": 2, "kind": "零剂量合成"}, {"t": "Synthetic Inflammation Imaging with PatchGAN Deep Learning Networks", "meta": "Tolpadi et al., *Bioengineering* 2023", "y": 2023, "cat": "mri-msk", "mod": "MRI rheumatoid wrist / MSK, n=27", "method": "PatchGAN vs U-Net, pre→post-Gd IDEAL T1; anomaly-weighted loss + uncertainty/occlusion maps", "key": "PatchGAN better in synovial joints (nRMSE 23.1 vs 26.2) despite worse whole-volume metrics", "url": "https://escholarship.org/content/qt8xb9s0fj/qt8xb9s0fj.pdf?t=rxuxrr", "tags": ["GAN", "CNN / U-Net"], "must": false, "round": 2, "kind": "零剂量合成"}, {"t": "Attention-Based Multi-Scale Generative Adversarial Network for Synthesizing Contrast-Enhanced MRI", "meta": "Pan et al., EMBC 2021", "y": 2021, "cat": "mri-msk", "mod": "MRI ankylosing spondylitis (sacroiliac/MSK), n=382", "method": "Attention multi-scale GAN", "key": "Reported SOTA vs traditional GAN; no metrics in index snippet", "url": "https://www.paperhost.org/proceedings/embs/EMBC21/files/1406.pdf", "tags": ["GAN"], "must": false, "round": 2, "kind": "零剂量合成"}, {"t": "Non-contrast enhanced MR vessel wall image acquisition based on generation adversarial network", "meta": "ISMRM 2022 abstract 4475", "y": 2022, "cat": "mri-vessel", "mod": "MRI vessel wall, n=41 atherosclerosis", "method": "Pix2Pix-GAN non-CE → CE vessel-wall", "key": "Enhancement ratio 2.15 vs 2.16 real (n.s.); 95–98% consistency ratings", "url": "https://cds.ismrm.org/protected/22MProceedings/PDFfiles/4475.html", "tags": ["GAN"], "must": false, "round": 2, "kind": "零剂量合成"}, {"t": "Evaluation of Synthetic Pediatric Brain MRI Using 3D-QALAS and Zero-DeepSub Reconstruction", "meta": "—, *Pediatric Radiology* 2026 (preprint 2025)", "y": 2026, "cat": "mri-quant", "mod": "MRI paediatric brain, n=26", "method": "Quantitative 3D-QALAS → synthetic T1/T2/FLAIR/post-contrast", "key": "High lesion sensitivity but abnormal-enhancement sensitivity only 0.40 — cautionary", "url": "https://www.researchsquare.com/article/rs-7025131/latest.pdf", "tags": [], "must": false, "round": 2, "kind": "定量合成", "audit": "定量采集（3D-QALAS）生成含造影后序列；异常强化敏感度仅 0.40，归定量成像并保留警示。"}, {"t": "Deep learning-based synthesis of hyperpolarized gas MRI ventilation from 3D multi-inflation proton MRI", "meta": "ISMRM 2022 abstract 1396", "y": 2022, "cat": "spect-niche", "mod": "MRI lung, n=150", "method": "3D V-Net multi-inflation 1H + model ventilation → synthetic 129Xe ventilation", "key": "First 3D hyperpolarized-gas synthesis; qualitative defect tracking. No gadolinium-VCE lung paper found", "url": "https://cds.ismrm.org/protected/22MProceedings/PDFfiles/1396.html", "tags": ["CNN / U-Net"], "must": false, "round": 2, "kind": "质子MRI→超极化气体", "audit": "质子 MRI→超极化气体 MRI：同为 MRI、不同原子核，归 SPECT 与小众模态对。"}, {"t": "Deep learning enables reduced gadolinium dose for contrast-enhanced brain MRI", "meta": "Gong et al., *J Magn Reson Imaging* 2018", "y": 2018, "cat": "low-gad", "mod": "MRI brain, 60 pts", "method": "Encoder-decoder CNN/U-Net from pre-contrast + 10% dose (0.01 mmol/kg)", "key": ">5 dB PSNR, >11% SSIM over low-dose; non-inferior image quality/enhancement vs full dose in reader test — foundational 10× dose reduction", "url": "https://pubmed.ncbi.nlm.nih.gov/29437269/", "tags": ["CNN / U-Net"], "must": true, "round": 1, "kind": "低剂量→全剂量"}, {"t": "A generic deep learning model for reduced gadolinium dose in contrast-enhanced brain MRI", "meta": "—, *Magn Reson Med* 2021", "y": 2021, "cat": "low-gad", "mod": "MRI brain, 640 scans/3 institutions", "method": "2.5D multi-planar model, enhancement-weighted L1 + perceptual + adversarial, 10% dose", "key": "PSNR 35.07±3.84, SSIM 0.92±0.02; same enhancing pattern 90%; segmentation Dice 0.88±0.06", "url": "https://pubmed.ncbi.nlm.nih.gov/33914965/", "tags": [], "must": false, "round": 1, "kind": "低剂量→全剂量"}, {"t": "Can Deep Learning Replace Gadolinium in Neuro-Oncology? A Reader Study", "meta": "Bône et al., *Investigative Radiology* 2022", "y": 2022, "cat": "low-gad", "mod": "MRI brain, 200 mpMRI", "method": "DL from pre-contrast + quarter dose (0.025 mmol/kg)", "key": "SSIM 87.1%, PSNR 31.6; lesion sens 83% >10 mm but 56% all sizes — small lesions missed, full dose still needed for first-line diagnosis", "url": "https://www.ovid.com/jnls/investigativeradiology/abstract/10.1097/rli.0000000000000811~can-deep-learning-replace-gadolinium-in-neuro-oncology-a", "tags": [], "must": true, "round": 1, "kind": "低剂量→全剂量"}, {"t": "Explainable multi-contrast deep learning model with anomaly-aware attention for reduced gadolinium dose in CE brain MRI", "meta": "—, ISMRM 2022", "y": 2022, "cat": "low-gad", "mod": "MRI brain", "method": "Branched U-Nets per contrast (T1+low-dose/T2/FLAIR) + anomaly-aware attention, 10% dose", "key": "Branch contributions interpretable; FLAIR branch dominant in example", "url": "https://cds.ismrm.org/protected/22MProceedings/PDFfiles/2438.html", "tags": ["Transformer", "CNN / U-Net"], "must": false, "round": 1, "kind": "低剂量→全剂量"}, {"t": "Reduction of Gadolinium-Based Contrast Agents in MRI Using Convolutional Neural Networks and Different Input Protocols", "meta": "—, 2024 (as indexed)", "y": 2024, "cat": "low-gad", "mod": "MRI brain, prospective 138 participants", "method": "CNN synthesis from non-contrast + 10% dose, varied input protocols incl. zero-dose", "key": "PSNR 33.39, SSIM 0.938, yet fully/mostly interchangeable only 55% (standard) and 3% (zero-dose); lesion enhancement significantly poorer — quantitative ≠ interchangeable", "url": "http://research.jku.at/en/publications/reduction-of-gadolinium-based-contrast-agents-in-mri-using-convol/", "tags": ["CNN / U-Net"], "must": false, "round": 1, "kind": "低剂量→全剂量"}, {"t": "Diffusion probabilistic versus generative adversarial models to reduce contrast agent dose in breast MRI", "meta": "Müller-Franzes et al., *Eur Radiol Exp* 2024", "y": 2024, "cat": "low-gad", "mod": "MRI breast, simulated 25/10/5% dose", "method": "DDPM vs GAN subtraction-image recovery", "key": "Neither superior overall; GAN better conspicuity at 5%, DDPM preferred at 25%; false positives in lesion-free exams both models", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11061055/", "tags": ["GAN", "扩散模型"], "must": false, "round": 1, "kind": "低剂量→全剂量"}, {"t": "Progressive Dose-Gradient Guided Image Fusion Network for Standard-Dose CE-MRI Synthesis from 5% Gadolinium Dose", "meta": "—, 2026", "y": 2026, "cat": "low-gad", "mod": "MRI brain, prospective multi-dose 45 + external 10", "method": "Swin-Transformer two-stage dose-gradient fusion 0%+5%→10%→100%", "key": "Internal PSNR 27.32, SSIM 0.921; external SSIM 0.901 without retraining", "url": "https://pubmed.ncbi.nlm.nih.gov/43138101/", "tags": ["Transformer"], "must": false, "round": 1, "kind": "低剂量→全剂量"}, {"t": "Acquisition of Ktrans perfusion parameter maps from DCE-MRI in breast cancer using a deep learning approach", "meta": "—, 2026, 16(2):168 (venue as indexed)", "y": 2026, "cat": "mri-quant", "mod": "MRI breast DCE pharmacokinetic synthesis", "method": "Pix2pix cGAN CE-MRI → Ktrans map", "key": "Tumour Ktrans r=0.82; benign/malignant p<0.001; radiologists at chance (41%) distinguishing", "url": "https://pubmed.ncbi.nlm.nih.gov/41669415/", "tags": ["GAN"], "must": false, "round": 2, "kind": "定量合成", "audit": "输入已是有造影剂的 DCE-MRI、输出 Ktrans 参数图，不是无造影剂→有造影剂；归定量成像并标注。"}, {"t": "Deep learning enhances reliability of dynamic contrast-enhanced MRI in diffuse gliomas: bypassing post-processing and providing uncertainty maps", "meta": "—, *European Radiology* 2025", "y": 2025, "cat": "mri-quant", "mod": "MRI glioma DCE pharmacokinetics + uncertainty", "method": "Spatiotemporal probabilistic model → Ktrans/Vp/Ve", "key": "SSIM 0.96/0.96/0.89; ICC 1.00 vs 0.59–0.68 conventional; diagnostic AUROC preserved", "url": "https://pubmed.ncbi.nlm.nih.gov/40252095/", "tags": [], "must": false, "round": 2, "kind": "定量合成", "audit": "输入已是有造影剂的 DCE-MRI、输出药代参数图，不是无造影剂→有造影剂；归定量成像并标注。"}, {"t": "From Voxel-wise Fitting to Generative Translation: A Path for Quantitative DCE MRI Analysis in Breast Cancer", "meta": "Editorial on Arledge et al., *Radiology: Imaging Cancer* 2026", "y": 2026, "cat": "mri-quant", "mod": "MRI breast DCE", "method": "cGAN raw DCE+T1 → Ktrans", "key": "Editorial reports >1000× speedup, R²=0.98–0.99 vs Tofts, pCR C-statistic 1.0 in cohort", "url": "https://europepmc.org/article/PMC/12865597", "tags": ["GAN"], "must": false, "round": 2, "kind": "定量合成", "audit": "社论/述评，非原始研究；归定量成像一并阅读。"}, {"t": "Magnetic Resonance Fingerprinting-based Virtual Contrast-enhanced MRI Synthesis using Deep Transfer Learning", "meta": "Ni et al., ISMRM 2025 abstract 3226", "y": 2025, "cat": "mri-quant", "mod": "MRI, MRF → CE-T1w", "method": "Deep transfer learning", "key": "Comparable to T1w/T2w-based models with shorter acquisition (abstract-level only)", "url": "https://archive.ismrm.org/2025/3226_QicfjwR3e.html", "tags": [], "must": false, "round": 2, "kind": "零剂量合成", "audit": "MR 指纹定量采集→有造影剂 T1 加权像，归定量成像。"}, {"t": "DyeFreeNet: Deep Virtual Contrast CT Synthesis", "meta": "Liu et al., SASHIMI@MICCAI 2020", "y": 2020, "cat": "ct-abdomen", "mod": "CT abdomen/pelvis", "method": "Self-supervised pretraining + high-resolution GAN + cascade intensity-refinement GAN", "key": "Claimed first virtual CE abdominal/pelvic CT from NCCT; major arteries enhanced", "url": "http://media-lab.ccny.cuny.edu/YLTCCNYHomepage/Publications/SASHIMI_MICCAI20-VCT.pdf", "tags": ["GAN"], "must": true, "round": 1, "kind": "零剂量合成"}, {"t": "Virtual contrast enhancement for CT scans of abdomen and pelvis", "meta": "Liu et al., *Comput Med Imaging Graph* 2022", "y": 2022, "cat": "ct-abdomen", "mod": "CT abdomen/pelvis, arterial/portal/delayed", "method": "Dual-path GAN, high-resolution generator, perceptual loss for misregistration", "key": "Multi-phase virtual CECT directly from NCCT", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10227907/", "tags": ["GAN"], "must": true, "round": 1, "kind": "零剂量合成"}, {"t": "Clinical feasibility of deep learning based synthetic contrast enhanced abdominal CT in patients undergoing non enhanced CT scans", "meta": "—, *Scientific Reports* 2024", "y": 2024, "cat": "ct-abdomen", "mod": "CT abdomen; train 2202 VNC–CECT pairs, clinical validation 398 true NECT pts/3 institutes", "method": "Weakly supervised DL-SynCCT trained on dual-energy virtual-non-contrast", "key": "Internal PSNR 43.25, SSIM 0.92; reader confidence ↑, but pseudo-nonenhancement of vessels 42.2%, pseudo-enhancement 29.4%", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11291756/", "tags": [], "must": false, "round": 1, "kind": "零剂量合成"}, {"t": "A Task-Prompt-Guided Dual-Decoder Framework with Large Language Models for Multi-Phase Contrast CT Synthesis from Non-Contrast CT", "meta": "Lyu et al., *J Imaging* 2026", "y": 2026, "cat": "ct-abdomen", "mod": "CT liver focal lesions, 86 pts", "method": "Swin encoder + dual phase decoders + Qwen3-initialized task prompts + adversarial", "key": "Synthetic multiphase raised lesion classification 71.65%→85.04% (real multiphase 91.34%); authors: triage/decision support, not replacement", "url": "https://www.mdpi.com/2313-433x/12/8/365", "tags": ["Transformer"], "must": false, "round": 1, "kind": "零剂量合成"}, {"t": "CT²-DiT: Enabling Abdominal Non-contrast to Contrast-Enhanced CT Translation with Diffusion Transformers in the Low-Data Regime", "meta": "Zhu et al., MICCAI 2026", "y": 2026, "cat": "ct-abdomen", "mod": "CT abdomen/liver lesions, 774 paired slices", "method": "Diffusion Transformer + public unlabeled pretraining + CT-specific augmentation", "key": "Beat baselines; 50%-data model still beat full-data baselines in structural fidelity", "url": "https://link.springer.com/chapter/10.1007/978-3-032-38189-7_11?error=cookies_not_supported&code=cf9d91c5-a9cf-4cfa-9b10-fe4c436ed501", "tags": ["扩散模型", "Transformer"], "must": false, "round": 1, "kind": "零剂量合成"}, {"t": "Differentiating advanced from non-advanced hepatic fibrosis: a hybrid deep learning-radiomics model leveraging synthetic contrast-enhanced CT from CycleGAN", "meta": "He et al., 2026", "y": 2026, "cat": "ct-abdomen", "mod": "CT liver fibrosis, 410 biopsy-confirmed", "method": "CycleGAN 3-phase synthetic CE-CT + DL-radiomics fusion", "key": "Synthetic CE-CT models beat NCCT; hybrid AUC 0.880", "url": "https://pubmed.ncbi.nlm.nih.gov/42240649/", "tags": ["GAN", "CycleGAN"], "must": false, "round": 1, "kind": "零剂量合成"}, {"t": "Generation of deep learning based virtual contrast-enhanced CT images from noncontrast CT images for target volume delineation in cervical cancer radiotherapy", "meta": "Chen et al., 2026", "y": 2026, "cat": "ct-other", "mod": "CT pelvis/cervix, 210 pts", "method": "nnTransUNet NCCT→virtual CECT", "key": "SSIM 0.976, PSNR 48.33; target dose difference <2%", "url": "https://pubmed.ncbi.nlm.nih.gov/41948507/", "tags": ["CNN / U-Net"], "must": false, "round": 1, "kind": "零剂量合成"}, {"t": "Multi-phase synthetic contrast enhancement in interventional CT for guiding renal cryotherapy", "meta": "—, *Int J Comput Assist Radiol Surg* 2023", "y": 2023, "cat": "ct-kidney", "mod": "CT kidney / interventional", "method": "Phase-conditioned single network (U-Net/Pix2Pix/CycleGAN compared)", "key": "No loss vs separate networks, exceeds in kidneys; supervised U-Net most accurate, CycleGAN worst; generalises to needles/ice balls", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10363071/", "tags": ["GAN", "CycleGAN", "CNN / U-Net"], "must": false, "round": 2, "kind": "相位转换", "audit": "多期相缺失补全，输入含已有增强期相，不是无造影剂→有造影剂；按肾脏归类并标注。"}, {"t": "Creation of synthetic contrast-enhanced CT images using deep neural networks to screen for renal cell carcinoma", "meta": "Sassa et al., *Nagoya J Med Sci* 2023", "y": 2023, "cat": "ct-kidney", "mod": "CT kidney, multicentre n=155 small RCC", "method": "Pix2pix plain → CE CT", "key": "Reader AUC 0.892 synthetic vs 0.720 plain", "url": "https://www.medrxiv.org/content/10.1101/2022.01.12.22269120v1.full.txt", "tags": ["GAN"], "must": false, "round": 2, "kind": "零剂量合成"}, {"t": "A Unified Multi-Phase CT Synthesis and Classification Framework for Kidney Cancer Diagnosis with Incomplete Data", "meta": "arXiv 2023", "y": 2023, "cat": "ct-kidney", "mod": "CT kidney multiphasic, n=249, 5 subtypes", "method": "Joint 3D synthesis of missing phases + classification + segmentation", "key": "Completed data beats incomplete data for subtype classification", "url": "https://arxiv.org/html/2312.05548", "tags": ["CNN / U-Net"], "must": false, "round": 2, "kind": "相位转换", "audit": "多期相缺失补全，输入含已有增强期相，不是无造影剂→有造影剂；按肾脏归类并标注。"}, {"t": "MAN-GAN: mask-adaptive normalization GAN for liver multi-phase CT image generation", "meta": "Zhao et al., *Scientific Reports* 2025 (via secondary summary — primary record to verify)", "y": 2025, "cat": "ct-abdomen", "mod": "CT liver NCCT → 3 phases, 374+144 internal + 83 external", "method": "Mask-adaptive normalization GAN", "key": "Secondary summary: outperformed comparators in all phases; primary link not in index snippet", "url": "https://imagingrobots.com/news/2026-12-16-contrast-without-contrast-synthetic-ct-phases/", "tags": ["GAN"], "must": false, "round": 2, "kind": "零剂量合成"}, {"t": "Text-Conditioned Latent Diffusion Model for Synthesis of Contrast-Enhanced CT from Non-Contrast CT", "meta": "AAPM 2025 oral (model card)", "y": 2025, "cat": "ct-other", "mod": "CT NCCT → CE, arterial vs venous phase prompts", "method": "Stable Diffusion v1.5 / InstructPix2Pix, text phase conditioning", "key": "Research-only release", "url": "https://huggingface.co/mlii0117/sd1.5_MPECT", "tags": ["扩散模型"], "must": false, "round": 2, "kind": "零剂量合成", "audit": "文本条件通用模型，无特定器官，归「二、6. 其他」。"}, {"t": "Generating synthetic contrast enhancement from non-contrast chest computed tomography using a generative adversarial network", "meta": "Choi et al., *Scientific Reports* 2021", "y": 2021, "cat": "ct-chest", "mod": "CT chest/mediastinal nodes, 25+25+12", "method": "3D pix2pix (U-Net + PatchGAN)", "key": "MS-SSIM 0.84, node CNR 6.15 vs 0.74 NCCT, conspicuity ↑; authors explicitly do not claim CECT replacement", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8516920/", "tags": ["GAN", "CNN / U-Net"], "must": true, "round": 1, "kind": "零剂量合成"}, {"t": "Contrast agent dose reduction in computed tomography with deep learning using a conditional generative adversarial network", "meta": "Haubold et al., *European Radiology* 2021", "y": 2021, "cat": "low-iodine", "mod": "CT arterial phase, 85 pts DECT-simulated −50%/−80% iodine", "method": "Pix2PixHD-type cGAN, 2D/2.5D", "key": "−50%: SSIM >99%, pathological consistency 100%; −80% consistency failed — 50% is the safe floor in this study", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8270814/", "tags": ["GAN"], "must": true, "round": 1, "kind": "零剂量合成", "audit": "碘剂量削减（−50%/−80%），归「四、2. 碘剂量 / 低管电压（CT）」，不计入 CT 无造影剂合成。"}, {"t": "Head-Neck Dual-energy CT Contrast Media Reduction Using Diffusion Models", "meta": "Lyu et al., arXiv 2023", "y": 2023, "cat": "low-iodine", "mod": "DECT head/neck angiography", "method": "Material-decomposition-simulated low dose + conditional DDPM", "key": "High-quality CE even at 12.5% simulated iodine dose", "url": "https://ar5iv.labs.arxiv.org/html/2308.13002", "tags": ["扩散模型"], "must": false, "round": 1, "kind": "零剂量合成", "audit": "头颈双能 CT 造影剂减量，归「四、2. 碘剂量 / 低管电压（CT）」。"}, {"t": "CT-based synthetic contrast-enhanced dual-energy CT generation using conditional denoising diffusion probabilistic model", "meta": "Gao et al., *Phys Med Biol* 2024", "y": 2024, "cat": "ct-headneck", "mod": "CT head/neck cancer, 130 pts", "method": "Conditional DDPM non-contrast SECT → CE-DECT high/low-energy + iodine map", "key": "SSIM 0.74/0.78, PSNR ~18.5–18.9 dB — much harder than single-energy synthesis", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11294926/", "tags": ["扩散模型"], "must": false, "round": 1, "kind": "零剂量合成", "audit": "无造影剂单能 CT→有造影剂双能 CT + 碘图，按器官归头颈部。"}, {"t": "Localization-to-synthesis framework for virtual CT angiography", "meta": "Ko et al., *Scientific Reports* 2026", "y": 2026, "cat": "ct-headneck", "mod": "CTA head/neck", "method": "Vascular localization map + inter-slice local attention → conditioned synthesis", "key": "Better thin carotid continuity, less background distortion than global models; internal+external cohorts", "url": "https://link-hkg.springer.com/article/10.1038/s41598-026-67278-3", "tags": ["Transformer"], "must": false, "round": 1, "kind": "零剂量合成"}, {"t": "CycleGAN-based image-to-image translation for synthetic contrast enhancement in non-contrast cardiac CT: a ViT-CNN hybrid deep learning approach", "meta": "—, *BMC Med Inform Decis Mak* 2026", "y": 2026, "cat": "ct-cardiac", "mod": "CT cardiac", "method": "CycleGAN + ViT-CNN RICAUNet-v2, unpaired", "key": "Best FID but SSIM only 0.538 (pix2pix variant); reader precision 100%, recall 15% — realism ≠ fidelity", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13202901/", "tags": ["GAN", "Transformer", "CNN / U-Net", "CycleGAN"], "must": false, "round": 1, "kind": "零剂量合成"}, {"t": "AI-based synthetic CT angiography from non-contrast CT for cerebrovascular disease screening (CTA-GAI)", "meta": "—, 2026, 21(10):1487–1500", "y": 2026, "cat": "ct-headneck", "mod": "CT head CTA, 5 hospitals, n=3709 (aneurysm/stenosis/normal)", "method": "Generative model NCCT → CTA", "key": "PSNR 25.59, SSIM 85.4%; clinician disease accuracy 92.7%, aneurysm vs stenosis 90.7%", "url": "https://pubmed.ncbi.nlm.nih.gov/42483869/", "tags": [], "must": true, "round": 2, "kind": "零剂量合成"}, {"t": "Physiology-Informed Generative Multi-Task Network for Contrast-Free CT Perfusion (MAGIC)", "meta": "Khan et al., arXiv 2025 (preprint)", "y": 2025, "cat": "ct-other", "mod": "CT brain perfusion from NCCT alone, stroke", "method": "Physiology-informed generative multitask → perfusion maps vs RAPID", "key": "Claimed diagnostically competitive (preprint, unverified)", "url": "https://arxiv.org/pdf/2505.22673", "tags": ["物理信息"], "must": false, "round": 2, "kind": "零剂量合成", "audit": "无造影剂 CT→脑灌注参数图，不是增强 CT 图像本身，归「二、6. 其他」并标注。"}, {"t": "Investigation of a Novel Deep Learning-Based CT Perfusion Mapping Framework for Functional Lung Avoidance Radiotherapy", "meta": "Ren et al., *Frontiers in Oncology* 2021", "y": 2021, "cat": "spect-niche", "mod": "CT lung perfusion synthesis (vs SPECT)", "method": "CNN + attention", "key": "Removing contrast-enhancement preprocessing cost ~12% performance", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8024641/", "tags": ["CNN / U-Net", "Transformer"], "must": false, "round": 2, "kind": "CT→SPECT 灌注", "audit": "CT→肺灌注图（以 SPECT 为参照），不是生成 SPECT 图像本身，归 SPECT 与小众模态对并标注。"}, {"t": "Clinical feasibility and image quality assessment of deep learning-based virtual contrast enhancement from photon-counting CT", "meta": "Cohen et al., *J Clin Imaging Sci* 2026", "y": 2026, "cat": "ct-chest", "mod": "Photon-counting CT chest/abdomen, n=40", "method": "U-Net virtual non-contrast → virtual CE", "key": "High SSIM/PSNR; thoracic structures often diagnostic, abdominal organs often non-diagnostic (heterogeneous enhancement)", "url": "https://clinicalimagingscience.org/clinical-feasibility-and-image-quality-assessment-of-deep-learning-based-virtual-contrast-enhancement-from-photon-counting-computed-tomography/", "tags": ["CNN / U-Net"], "must": false, "round": 2, "kind": "零剂量合成", "audit": "光子计数 CT 虚拟平扫→虚拟增强，胸腹多部位，按胸部与纵隔归类。"}, {"t": "Synthetic contrast enhancement in cardiac CT with Deep Learning", "meta": "Santini et al., arXiv 2018", "y": 2018, "cat": "ct-cardiac", "mod": "CT cardiac NCCT → CE, n=120 train / 20 test", "method": "Deconvolutional net + HU/chamber loss", "key": "Left-heart Dice 0.88±0.03, volume error 9.1%; early cardiac anchor", "url": "https://arxiv.org/pdf/1807.01779", "tags": ["CNN / U-Net"], "must": false, "round": 2, "kind": "零剂量合成"}, {"t": "Deep Learning Reconstruction Combined with Contrast-Enhancement Boost in “Quadruple-low” CCTA", "meta": "—, *Academic Radiology* 2026", "y": 2026, "cat": "low-iodine", "mod": "Coronary CTA, prospective n=102", "method": "Low kV/flow/volume/concentration + DL reconstruction + CE-boost", "key": "Radiation −78.3%, contrast −43%, accuracy 96.7% vs invasive angiography. Amplification, not synthesis", "url": "https://www.academicradiology.org/article/S1076-6332(26)00052-8/abstract", "tags": ["CNN / U-Net"], "must": false, "round": 2, "kind": "低剂量→全剂量"}, {"t": "Deep learning reconstruction combined with contrast-enhancement boost in dual-low dose CT pulmonary angiography: a two-center prospective trial", "meta": "Shen et al., *European Radiology* 2025", "y": 2025, "cat": "low-iodine", "mod": "CTPA, RCT n=130, 2 centres", "method": "DL reconstruction + CE-boost at reduced radiation/contrast", "key": "Beat routine hybrid iterative reconstruction qualitatively; AUC 0.986", "url": "https://pubmed.ncbi.nlm.nih.gov/40411550/?fc=20250513042606&ff=20250525004933&v=2.18.0.post9+e462414", "tags": ["CNN / U-Net"], "must": true, "round": 2, "kind": "低剂量→全剂量"}, {"t": "Application of a Deep Learning-Based Contrast-Boosting Algorithm to Low-Dose CTPA With Reduced Iodine Load", "meta": "—, 2025, 49(2):288–296", "y": 2025, "cat": "low-iodine", "mod": "CTPA n=179, 80 kVp / dual-energy", "method": "Contrast-boosting algorithm", "key": "Highest SNR/CNR; better subsegmental thrombus detection", "url": "https://pubmed.ncbi.nlm.nih.gov/39438307/", "tags": [], "must": false, "round": 2, "kind": "低剂量→全剂量"}, {"t": "Low tube voltage and deep-learning reconstruction for reducing radiation and contrast doses in thin-slice abdominal CT: prospective trial", "meta": "—, 2024", "y": 2024, "cat": "low-iodine", "mod": "CT abdomen 80 vs 120 kVp, prospective n=148", "method": "Low kV + DL reconstruction", "key": "Iodine −36.3%, SSDE −40.4%; 80 kVp-DLR highest CNR/subjective scores", "url": "https://europepmc.org/article/MED/38753193", "tags": ["CNN / U-Net"], "must": false, "round": 2, "kind": "低剂量→全剂量"}, {"t": "Pseudo-Contrast-enhanced US via Enhanced Generative Adversarial Networks for Evaluating Tumor Ablation Efficacy", "meta": "Chen et al., *Radiology: Artificial Intelligence* 2025", "y": 2025, "cat": "us-bmode", "mod": "Ultrasound B-mode → pseudo-CEUS, 7 centres, n=1030 thyroid ablation; tested breast/liver", "method": "Enhanced GAN", "key": "SSIM 0.89 internal, 0.84–0.88 external; identification score 0.49 (≈indistinguishable), similarity 4.75/5", "url": "https://pubmed.ncbi.nlm.nih.gov/40136025/", "tags": ["GAN"], "must": true, "round": 2, "kind": "B超→高阶模态（直接合成）"}, {"t": "Synthetic Elastography using B-mode Ultrasound through a Deep Fully-Convolutional Neural Network", "meta": "Wildeboer et al., *IEEE TUFFC* 2020", "y": 2020, "cat": "us-bmode", "mod": "Ultrasound prostate (thyroid also explored), n=50", "method": "U-Net B-mode → synthetic shear-wave elastography", "key": "Pixel MAE 4.5±0.96 kPa; needs per-organ retraining", "url": "https://arxiv.org/pdf/1908.03573", "tags": ["CNN / U-Net"], "must": false, "round": 2, "kind": "B超→高阶模态（直接合成）"}, {"t": "ResViT: Residual Vision Transformers for Multimodal Medical Image Synthesis", "meta": "Dalmaz et al., *IEEE TMI* 2022", "y": 2022, "cat": "unified", "mod": "Multi-contrast MRI + MRI→CT", "method": "Aggregated residual transformer bottleneck in GAN generator", "key": "Beat CNN/transformer baselines; unified multi-configuration synthesis", "url": "https://pubmed.ncbi.nlm.nih.gov/35436184/", "tags": ["GAN", "Transformer"], "must": true, "round": 1, "kind": "统一/基础模型", "audit": "ResViT 同时做多对比 MRI 与 MRI→CT 统一合成，计入统一模型，不在 MRI→CT 重复计数。"}, {"t": "Synthetic Post-Contrast Imaging through Artificial Intelligence: Clinical Applications of Virtual and Augmented Contrast Media", "meta": "—, *Pharmaceutics* 2022", "y": 2022, "cat": "app", "mod": "Virtual (zero-dose) vs augmented (low-dose) contrast review", "method": "Terminology/framework", "key": "Synthetic images often indistinguishable, but evidence is application-specific", "url": "https://www.academia.edu/109880560/Synthetic_Post_Contrast_Imaging_through_Artificial_Intelligence_Clinical_Applications_of_Virtual_and_Augmented_Contrast_Media", "tags": [], "must": false, "round": 1, "kind": "综述/基准"}, {"t": "Toward deep learning replacement of gadolinium in neuro-oncology: A review of contrast-enhanced synthetic MRI", "meta": "Moya-Sáez et al., *Front Neuroimaging* 2023", "y": 2023, "cat": "app", "mod": "Brain CE-MRI synthesis review", "method": "Low-dose vs native-only taxonomy, data/network/inputs/evaluation summary", "key": "Main barriers to clinical suitability discussed", "url": "https://www.frontiersin.org/journals/neuroimaging/articles/10.3389/fnimg.2023.1055463/pdf", "tags": [], "must": false, "round": 1, "kind": "综述/基准"}, {"t": "Artificial Intelligence to Reduce or Eliminate the Need for Gadolinium-Based Contrast Agents in Brain and Cardiac MRI: A Literature Review", "meta": "Mallio et al., *Investigative Radiology* 2023", "y": 2023, "cat": "app", "mod": "Brain + cardiac GBCA reduction review", "method": "—", "key": "Cost/time/environment benefits if diagnostic performance preserved; more evidence needed for reliability/robustness", "url": "https://www.researchgate.net/profile/Aart-Van-Der-Molen/publication/370444128_Artificial_Intelligence_to_Reduce_or_Eliminate_the_Need_for_Gadolinium-Based_Contrast_Agents_in_Brain_and_Cardiac_MRI_A_Literature_Review/links/6450b6d8809a535021410d1a/Artificial-Intelligence-to-Reduce-or-Eliminate-the-Need-for-Gadolinium-Based-Contrast-Agents-in-Brain-and-Cardiac-MRI-A-Literature-Review.pdf", "tags": [], "must": false, "round": 1, "kind": "综述/基准"}, {"t": "Brain Tumor Imaging without Gadolinium-based Contrast Agents: Feasible or Fantasy?", "meta": "—, *Radiology* 2024", "y": 2024, "cat": "app", "mod": "Glioma/meningioma GBCA-reduction review", "method": "Dose reduction, advanced MRI, AI synthetic post-contrast", "key": "Half-dose glioma / T2-only meningioma options now; AI promising, prospective high-quality studies scarce", "url": "https://discovery.ucl.ac.uk/id/eprint/10187291/1/Barkhoff_wamelink-et-al-2024-brain-tumor-imaging-without-gadolinium-based-contrast-agents-feasible-or-fantasy.pdf", "tags": [], "must": false, "round": 1, "kind": "综述/基准"}, {"t": "Deep learning for synthetic contrast-enhanced CT and MRI: a scoping review", "meta": "—, *European Radiology* 2026", "y": 2026, "cat": "app", "mod": "56 studies (25 CT, 31 MRI) to Sep 2025", "method": "PRISMA-ScR", "key": "GAN predominant, diffusion/transformer after 2023; diagnostic interchangeability evidence limited", "url": "https://link.springer.com/article/10.1007/s00330-026-12548-x", "tags": [], "must": true, "round": 1, "kind": "综述/基准"}, {"t": "AI-based contrast dose reduction in brain MRI: systematic review and exploratory meta-analysis of AI-generated post-contrast images", "meta": "—, *European Radiology* 2026", "y": 2026, "cat": "app", "mod": "12 low-dose brain MRI studies, 3846 pts", "method": "Meta-analysis", "key": "Pooled PSNR 32.91 dB, SSIM 91.81%, I²≈99% — heterogeneity too high for a single summary claim", "url": "https://link.springer.com/article/10.1007/s00330-026-13101-6", "tags": [], "must": true, "round": 1, "kind": "综述/基准"}, {"t": "Validation of ten federated learning strategies for multi-contrast image-to-image MRI synthesis", "meta": "bioRxiv 2025", "y": 2025, "cat": "app", "mod": "MRI brain multi-contrast, 5 institutions", "method": "Ten federated strategies compared", "key": "FedBAdam (momentum + skip BN) beat FedAvg/FedProx/FedMRI", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11844418/", "tags": [], "must": false, "round": 2, "kind": "方法", "audit": "方法学研究（联邦学习策略），归附录并标注，非综述。"}, {"t": "WFM: 3D wavelet flow matching for multi-modal MRI synthesis", "meta": "Tur et al., MIDL 2026", "y": 2026, "cat": "mri-brain", "mod": "MRI BraTS all-4-contrasts synthesis", "method": "3D wavelet flow matching, 1–2 steps", "key": "PSNR 26.8 / SSIM 0.94; 250–1000× faster than diffusion", "url": "https://mlanthology.org/midl/2026/tur2026midl-wfm/", "tags": ["流匹配 / 桥匹配"], "must": false, "round": 2, "kind": "方法", "audit": "多对比 MRI 合成方法（小波流匹配，BraTS），按脑部归类。"}, {"t": "MAMA-SYNTH Challenge (MICCAI 2026): Synthesizing Virtual Contrast-Enhancement in Breast MRI", "meta": "MICCAI 2026 challenge", "y": 2026, "cat": "app", "mod": "MRI breast benchmark: 1506 MAMA-MIA train (25+ centres); external test 200 Radboud + 100 Argentina", "method": "2D peak-enhancement slice synthesis; 4 metric groups (fidelity/ROI realism/classification/segmentation)", "key": "First dedicated breast virtual-contrast benchmark with external test sets", "url": "https://mamasynth.grand-challenge.org/", "tags": [], "must": true, "round": 2, "kind": "综述/基准", "audit": "基准/挑战（MAMA-SYNTH），归附录，不计入乳腺原始研究。"}, {"t": "When Regression Beats Generation: Virtual Contrast-Enhanced Breast MRI and What Its Metrics Reward", "meta": "Madapati et al., MICCAI 2026 satellite", "y": 2026, "cat": "mri-breast", "mod": "MRI breast, MAMA-SYNTH", "method": "Residual regression vs cGAN / latent diffusion", "key": "Regression beat generative models (MSE 0.48 vs 0.9–1.0; tumour Dice 0.55 vs ≤0.21) — metric-gaming caution", "url": "https://papers.miccai.org/miccai-2026-sat/paper/MAMA_SYNTH_016.pdf", "tags": ["GAN", "扩散模型", "CNN / U-Net"], "must": true, "round": 2, "kind": "综述/基准", "audit": "MAMA-SYNTH 基准指标分析，按乳腺归类并标注基准性质。"}, {"t": "MAGNET: Multi-center Prospective Cohort Study of AI Model for GBCA Reduction in Brain MRI (NCT05754476)", "meta": "Beijing Tiantan, trial registry (outcome paper not found)", "y": 2026, "cat": "app", "mod": "MRI brain, planned n=3000, 10%/25%/100% dose arms → virtual T1c", "method": "Prospective multicentre dose-reduction cohort", "key": "Registry-level record only; outcomes not found in search", "url": "https://triallens.io/trial/NCT05754476.html", "tags": [], "must": false, "round": 2, "kind": "临床试验", "audit": "临床试验注册记录，尚无结果论文，归附录。"}, {"t": "Synthesize contrast-enhanced ultrasound image of thyroid nodules via generative adversarial networks", "meta": "Lai et al., *European Radiology* 2026 (online 2025)", "y": 2026, "cat": "us-bmode", "mod": "B-mode → synthetic CEUS in 3 phases (pre-arterial, plateau, venous), thyroid nodules; internal 360 nodules/314 patients, external 202/183", "method": "CycleGAN integrating paired + unpaired learning", "key": "External SSIM 0.89±0.04, PSNR 28.17±2.42; 95% (126/132) judged diagnostically useful, real-vs-synthetic accuracy 55.6%; no significant difference in peak-intensity / enhancement-pattern assessment. Phase stills, not a full CEUS cine/TIC", "url": "https://pubmed.ncbi.nlm.nih.gov/40884611/", "tags": ["GAN", "CycleGAN"], "must": false, "round": 3, "kind": "B超→高阶模态（直接合成）"}, {"t": "Enhanced Breast Lesion Classification via Knowledge Guided Cross-Modal and Semantic Data Augmentation", "meta": "Chen et al., MICCAI 2021", "y": 2021, "cat": "us-bmode", "mod": "B-mode → virtual shear-wave elastography, breast (used as augmentation, not a displayed elastogram)", "method": "Knowledge-guided modal translator + semantic (benign↔malignant) inverter", "key": "ResNet18 AUC 84.36%→86.71% with augmentation", "url": "https://miccai2021.org/openaccess/paperlinks/2021/09/01/180-Paper0062.html", "tags": ["GAN"], "must": false, "round": 3, "kind": "B超→高阶模态（直接合成）", "audit": "虚拟剪切波弹性用作分类数据增强、未展示弹性图，仍归 B 超高阶模态并标注。"}, {"t": "AUE-Net: Automated Generation of Ultrasound Elastography Using Generative Adversarial Network", "meta": "Zhang et al., *Diagnostics* 2022", "y": 2022, "cat": "us-bmode", "mod": "B-mode (post-compression frame) → strain elastogram, thyroid; 726 paired images / 397 patients, single centre", "method": "Conditional GAN, U-Net + spatial/channel attention + color loss", "key": "Specialist mean rating accuracy 84.38%; PSNR 28.736, SSIM 0.499 (secondary summary)", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8871515/", "tags": ["GAN", "CNN / U-Net"], "must": false, "round": 3, "kind": "B超→高阶模态（直接合成）"}, {"t": "Virtual elastography ultrasound via generative adversarial network for breast cancer diagnosis", "meta": "Yao et al., *Nature Communications* 2023", "y": 2023, "cat": "us-bmode", "mod": "B-mode → virtual strain elastography (V-EUS), breast; 4,580 cases / 15 centres (2,501 main, 1,730 external, 349 pocket-US)", "method": "GAN with tumor discriminator + color-balancing module", "key": "No significant V-EUS vs real-EUS diagnostic difference on high-end US (AUC ~0.752 vs 0.773, SSIM 0.903; secondary summary); pocket-US diagnosis improved ~5%; deep tumors AUC 0.794 vs 0.647 for real EUS", "url": "https://www.nature.com/articles/s41467-023-36102-1", "tags": ["GAN"], "must": false, "round": 3, "kind": "B超→高阶模态（直接合成）"}, {"t": "TSE-GAN: strain elastography using generative adversarial network for thyroid disease diagnosis", "meta": "Song et al., *Frontiers in Bioengineering and Biotechnology* 2024", "y": 2024, "cat": "us-bmode", "mod": "B-mode → thyroid strain elastogram; 1,224 paired samples, single hospital", "method": "Conditional GAN, global-to-local + adaptive deformable U-Net + Lab color loss", "key": "PSNR 28.535, SSIM 0.413, MSE 91.346, beating pix2pix/AUE-Net on image metrics; no downstream AUC headline", "url": "https://www.frontiersin.org/journals/bioengineering-and-biotechnology/articles/10.3389/fbioe.2024.1330713/full", "tags": ["GAN", "CNN / U-Net"], "must": false, "round": 3, "kind": "B超→高阶模态（直接合成）"}, {"t": "Automatic generation and risk stratification of carotid plaque in virtual shear wave elastography using a generative adversarial network", "meta": "Tang et al., *Computerized Medical Imaging and Graphics* 2025", "y": 2025, "cat": "us-bmode", "mod": "B-mode → virtual SWE → shear-wave velocity / risk class, carotid plaque; 532 patients", "method": "U-Transformer-ConvNeXt plaque segmentation + CBAM/residual GAN V-SWE", "key": "Segmentation Dice 84.20%; V-SWE FID 56.74, Y-channel correlation 0.867±0.112; low/high-risk accuracy 84.8%", "url": "https://gc.sjtu.edu.cn/~slchen/publications/2025/2025 CMIG-V-SWE for plaque risk.pdf", "tags": ["GAN", "Transformer"], "must": false, "round": 3, "kind": "B超→高阶模态（直接合成）"}, {"t": "Dual-discriminator Generative Adversarial Network (DD-GAN) for Virtual Elastography Ultrasound in Thyroid Cancer Diagnosis", "meta": "Lu et al., *Academic Radiology* 2026", "y": 2026, "cat": "us-bmode", "mod": "B-mode → virtual strain elastography, thyroid; internal + external + prospective validation, blinded reader test, TI-RADS integration", "method": "Dual-discriminator GAN", "key": "Strain-ratio AUC virtual vs real: internal 0.744 vs 0.774 (p=0.318), external 0.742 vs 0.759 (p=0.461), prospective 0.751 vs 0.761 (p=0.772); readers could not distinguish; adding virtual Tsukuba score to TI-RADS improved junior and senior AUC. Bibliographic details beyond indexed abstract unverified", "url": "https://www.academicradiology.org/article/S1076-6332(26)00755-5/abstract", "tags": ["GAN"], "must": false, "round": 3, "kind": "B超→高阶模态（直接合成）"}, {"t": "Synthesis of Pathological Dual-Channel Color Doppler Echocardiograms for Equitable Diagnosis of Heart Diseases", "meta": "Roshanitabrizi et al., MICCAI 2025", "y": 2025, "cat": "us-bmode", "mod": "Conditioned generation (class, temporal index, Doppler FOV mask, optionally B-mode) → matched B-mode + colour-Doppler cine, heart / rheumatic heart disease; 589 Ugandan cases + CAMUS", "method": "Conditioned diffusion model", "key": "Claimed better fidelity/SSIM than generative baselines; used for RHD-classifier augmentation (no headline downstream number in abstract). Conference paper, not a clinical virtual-Doppler claim", "url": "https://papers.miccai.org/miccai-2025/0892-Paper1573.html", "tags": ["扩散模型"], "must": false, "round": 3, "kind": "B超→高阶模态（直接合成）", "audit": "条件生成（类别/时序/视野掩膜，B 超为可选条件）配对生成 B 超+彩色多普勒，非严格 B 超→多普勒翻译，归该类并标注。"}, {"t": "Anomaly Detection in Fetal Echocardiography via Cross-Modal Translation and Region-Discriminated Error Calibration", "meta": "Yang et al., MICCAI 2026", "y": 2026, "cat": "us-bmode", "mod": "B-mode clip → predicted colour-flow-Doppler flow map, fetal heart; multi-site 440 participants, 6 CHD types", "method": "Cross-modal translation with translation error as anomaly score", "key": "AUROC_all 0.723. Forward translation used for error-based triage, not display synthesis", "url": "https://papers.miccai.org/miccai-2026/0065-Paper3455.html", "tags": [], "must": false, "round": 3, "kind": "B超→高阶模态（直接合成）"}, {"t": "A Mathematical Framework for Synthesizing Ultrasound Elastography from B-mode Images via Deep Learning", "meta": "Zhou et al., *IEEE Transactions on Ultrasonics* 2026 (as indexed)", "y": 2026, "cat": "us-bmode", "mod": "B-mode → elastogram; theory + in-vivo cohort incl. stiff livers, 65 participants, channels on different scanners", "method": "Born-approximation / speckle-statistics derivation: optimal estimator is conditional expectation E[elastogram|B-mode]; mutual-information ceiling + Bayes-risk floor", "key": "Association weak but measurable; synthesis is statistical (shared microstructure), not biomechanical, with explicitly weakly-identifiable pairs — key failure-mode / identifiability caution. Bibliographic details beyond indexed abstract unverified", "url": "https://eurekamag.com/research/113/545/113545044.php", "tags": ["物理信息"], "must": false, "round": 3, "kind": "理论/综述", "audit": "可辨识性理论工作，非直接合成实验，归 B 超高阶模态并标注。"}, {"t": "Unveiling the future of breast cancer assessment: a critical review on generative adversarial networks in elastography ultrasound", "meta": "Ansari et al., *Frontiers in Oncology* 2023", "y": 2023, "cat": "us-bmode", "mod": "Review, B-mode → elastogram, breast", "method": "Critical review of the Yao/Yu GAN line", "key": "Notes deep-tumor and pocket-US gains; Yu “AR-EUS” is the same dataset/framework as Yao (preprint lineage), not an independent cohort", "url": "https://www.frontiersin.org/articles/10.3389/fonc.2023.1282536/", "tags": ["GAN"], "must": false, "round": 3, "kind": "理论/综述", "audit": "综述，非直接合成实验，归 B 超高阶模态并标注。"}, {"t": "Generating synthetic computed tomography for radiotherapy: SynthRAD2023 challenge report", "meta": "Huijben et al., *Medical Image Analysis* 2024 / arXiv:2403.08447", "y": 2024, "cat": "mri-ct", "mod": "MRI→CT + CBCT→CT, brain + pelvis, 1,080 patients, 22/17 submissions", "method": "Multi-centre challenge benchmark (SynthRAD2023)", "key": "Top SSIM ≥0.87/0.90; photon gamma ≥98.1%/99.0%, proton ≥97.3%/97.0%; image similarity did not significantly correlate with dose accuracy", "url": "https://arxiv.org/abs/2403.08447", "tags": [], "kind": "MRI→CT", "must": true, "round": 4, "audit": "SynthRAD2023 同时含 MRI→CT 与 CBCT→CT 两个赛道，按主任务计入 MRI→CT 一次。"}, {"t": "Generating synthetic computed tomography for radiotherapy: SynthRAD2025 challenge report", "meta": "Rogowski et al., arXiv 2026（预印本，under review at *Medical Image Analysis*）", "y": 2026, "cat": "mri-ct", "mod": "MRI→CT (890) + CBCT→CT (1,472), head-neck/thorax/abdomen, 2,362 patients, 5 centres", "method": "Multi-centre challenge benchmark (SynthRAD2025)", "key": "MRI→CT top MAE 64.8±21.3 HU, PSNR ~30 dB, MS-SSIM ~0.936, Dice 0.79; photon γ2%/2mm >98%, proton γ≈85%; thorax/abdomen variable, air/bone interface errors propagate", "url": "https://arxiv.org/abs/2605.13555v1", "tags": [], "kind": "MRI→CT", "must": true, "round": 4, "audit": "SynthRAD2025 同时含 MRI→CT 与 CBCT→CT 两个赛道，按主任务计入 MRI→CT 一次。"}, {"t": "Deep learning based synthetic-CT generation in radiotherapy and PET: A review", "meta": "Spadea, Maspero et al., *Medical Physics* 2021", "y": 2021, "cat": "mri-ct", "mod": "Review: MR-only radiotherapy, CBCT adaptive RT, PET attenuation maps (to Dec 2020)", "method": "Systematic review", "key": "Establishes the three clinical drivers of synthetic CT; the field's reference review", "url": "https://pubmed.ncbi.nlm.nih.gov/34407209/", "tags": [], "kind": "综述/基准", "must": false, "round": 4, "audit": "MRI→CT 方向综述，留在该类内阅读，不进附录。"}, {"t": "Deep learning methods to generate synthetic CT from MRI in radiotherapy", "meta": "—, *Physica Medica* 2021 (57 studies)", "y": 2021, "cat": "mri-ct", "mod": "Review, 57 studies: brain 39%, pelvis 28%, head-neck 15%, abdomen 10%", "method": "Systematic review", "key": "Median MAE ~76 HU brain/head-neck, ~40 HU pelvis; mean dose difference <2% brain, <1% most head-neck/pelvis", "url": "https://www.physicamedica.com/article/S1120-1797(21)00271-4/fulltext", "tags": [], "kind": "综述/基准", "must": false, "round": 4, "audit": "MRI→CT 方向综述，留在该类内阅读，不进附录。"}, {"t": "Dosimetric evaluation of synthetic CT for head and neck radiotherapy: patch-based 3D CNN", "meta": "Dinkla, Florkow, Maspero et al., *Medical Physics* 2019", "y": 2019, "cat": "mri-ct", "mod": "MRI (T2 TSE)→CT, head-neck, n=34", "method": "Patch-based 3D U-Net", "key": "MAE 75±9 HU; air/bone Dice 0.79/0.70; dose deviation −0.03±0.05% body, −0.07±0.22% high-dose", "url": "https://pubmed.ncbi.nlm.nih.gov/31206701/", "tags": ["CNN / U-Net"], "kind": "MRI→CT", "must": false, "round": 4}, {"t": "MRI-only based synthetic CT generation using dense cycle consistent GANs", "meta": "—, *Medical Physics* 2019", "y": 2019, "cat": "mri-ct", "mod": "MRI↔CT, brain + prostate", "method": "Dense CycleGAN", "key": "MAE 55.7 HU brain (n=24), 50.8 HU pelvis (n=20); PSNR 26.6/24.5 dB", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6692192/", "tags": ["GAN", "CycleGAN"], "kind": "MRI→CT", "must": false, "round": 4, "audit": "MRI↔CT 双向合成，按主方向计入 MRI→CT。"}, {"t": "Deep learning MRI-only synthetic-CT generation for pelvis, brain and head and neck cancers", "meta": "—, *Radiotherapy and Oncology* 2023", "y": 2023, "cat": "mri-ct", "mod": "MRI→CT pelvis/brain/head-neck, validation 49/25/30, variable sequences/scanners", "method": "CycleGAN", "key": "MAE 48.8 HU pelvis, 118–126 HU brain/head-neck, yet PTV D95 difference <0.2%, gamma 2%/2mm >99.6% mean — MAE ≠ dose", "url": "https://www.thegreenjournal.com/article/S0167-8140(23)09359-3/abstract", "tags": ["GAN", "CycleGAN"], "kind": "MRI→CT", "must": false, "round": 4}, {"t": "Evaluation and comparison of synthetic CT algorithms with 3T MRI for prostate radiotherapy: AI vs bulk density", "meta": "—, *J Appl Clin Med Phys* 2024/25", "y": 2025, "cat": "mri-ct", "mod": "MRI→CT prostate, n=44, commercial AI vs bulk-density assignment", "method": "Commercial AI synthetic CT evaluation", "key": "AI gamma 95.4/98.6/99.4% at 1mm1%/2mm2%/3mm3%; CTV dose difference <0.5%; bowel/fiducial artefacts noted", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11905239/", "tags": [], "kind": "MRI→CT", "must": false, "round": 4}, {"t": "Clinical feasibility of DL-based synthetic CT from T2-weighted MR for cervical cancer vs MRCAT", "meta": "—, *Scientific Reports* 2024", "y": 2024, "cat": "mri-ct", "mod": "MRI→CT cervix, DL vs commercial MRCAT", "method": "Deep-learning synthetic CT, head-to-head vs MRCAT", "key": "DL beat MRCAT by 1.5% SSIM and 18.5 HU MAE; gamma 98.71%/96.39% at 1%/1mm (10%/60% cut-offs)", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11009270/", "tags": [], "kind": "MRI→CT", "must": false, "round": 4}, {"t": "3D unsupervised DL for MRI-to-CT synthesis in prostate radiotherapy", "meta": "—, *Physics and Imaging in Radiation Oncology* 2024", "y": 2024, "cat": "mri-ct", "mod": "MRI→CT prostate, 99 patients / 3 centres", "method": "Supervised vs unsupervised cGAN + CREPs", "key": "Best MAE 33.6 HU body (unsupervised paired), worst 45.5 HU; gamma >94% (1%/1mm/10%)", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11332181/", "tags": ["GAN"], "kind": "MRI→CT", "must": false, "round": 4}, {"t": "Clinical implementation of DL-based synthetic CT for MRI-only VMAT in head-neck and pelvic cancer", "meta": "—, *Radiation Oncology* 2025", "y": 2025, "cat": "mri-ct", "mod": "MRI→CT head-neck + pelvis, commercial MRI Planner, n=33", "method": "Clinical implementation study (commercial product)", "key": "MAE 67.3 HU head-neck, 33.6 HU pelvis; dose difference <2%, gamma ≥92% head-neck, ≥96% pelvis across criteria", "url": "https://link.springer.com/article/10.1186/s13014-025-02744-2", "tags": [], "kind": "MRI→CT", "must": false, "round": 4}, {"t": "A deep learning algorithm to generate synthetic CT for brain treatments from 0.35T MRI", "meta": "—, *Physics and Imaging in Radiation Oncology* 2025", "y": 2025, "cat": "mri-ct", "mod": "0.35T MRI→CT brain (cross-modality from low-field input)", "method": "Conditional GAN", "key": "MAE 62.1±17.7 HU; gamma 99.5% at 2%/2mm, 99.7% at 3%/3mm; <2 min/patient", "url": "https://rcastoragev2.blob.core.windows.net/154cafd1da3cf94ed5281c616fe28af2/main.PMC11830347.pdf", "tags": ["GAN"], "kind": "MRI→CT", "must": false, "round": 4}, {"t": "Synthetic CT generation from MRI using 3D Transformer-based Denoising Diffusion Model (MC-IDDPM)", "meta": "Pan et al., *Medical Physics* 2024", "y": 2024, "cat": "mri-ct", "mod": "MRI→CT for radiotherapy planning", "method": "Swin-VNet diffusion conditioned on MRI", "key": "Diffusion-era synthetic CT; gains over GAN typically a few HU on internal data, no multi-centre dose-superiority trial", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10994752/", "tags": ["扩散模型", "Transformer"], "kind": "MRI→CT", "must": false, "round": 4}, {"t": "3D Latent Diffusion Model for MR-Only Radiotherapy", "meta": "Mahdi et al., *Diagnostics* 2025", "y": 2025, "cat": "mri-ct", "mod": "MRI→CT head-neck/thorax/abdomen", "method": "3D latent diffusion model", "key": "MAE 56.44 HU vs CycleGAN 60.07, nnU-Net 67.20, SwinUNeTr 77.23; SSIM 0.885, PSNR 29.73 dB", "url": "https://mdpi-res.com/d_attachment/diagnostics/diagnostics-15-03010/article_deploy/diagnostics-15-03010.pdf", "tags": ["扩散模型"], "kind": "MRI→CT", "must": false, "round": 4}, {"t": "Boundary information-guided adversarial diffusion model for efficient unsupervised synthetic CT generation (RadADM)", "meta": "Gong et al., *Medical Physics* 2025", "y": 2025, "cat": "mri-ct", "mod": "Unpaired MRI→CT pelvis", "method": "Boundary-guided adversarial diffusion", "key": "MAE 62.95±23.15 HU, PSNR 24.70 dB, SSIM 0.867", "url": "https://pubmed.ncbi.nlm.nih.gov/40017387/", "tags": ["扩散模型", "GAN"], "kind": "MRI→CT", "must": false, "round": 4}, {"t": "A deep learning-based whole-body solution for PET/MRI attenuation correction", "meta": "Ahangari et al., *EJNMMI Physics* 2022", "y": 2022, "cat": "mri-ct", "mod": "Dixon MRI→synthetic CT whole-body for PET attenuation correction, n=15", "method": "Deep-learning attenuation map generation", "key": "MAE 62 vs 109 HU atlas; PET R²=0.98, quantification error 6.1% vs 11.2% atlas; lung worst", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9385907/", "tags": [], "kind": "MRI→CT", "must": false, "round": 4}, {"t": "Transcranial MR-guided focused ultrasound interventions using DL synthesized CT", "meta": "Su et al., *AJNR* 2020", "y": 2020, "cat": "mri-ct", "mod": "UTE MRI→skull synthetic CT, n=41, for transcranial focused-ultrasound planning", "method": "U-Net", "key": "Synthetic CT highly comparable to CT for skull planning (abstract-level reporting)", "url": "https://pubmed.ncbi.nlm.nih.gov:443/32883668/", "tags": ["CNN / U-Net"], "kind": "MRI→CT", "must": false, "round": 4}, {"t": "Synthetic CT artifacts in MR-only brain radiotherapy: clinical implementation experience", "meta": "—, *J Appl Clin Med Phys* 2026", "y": 2026, "cat": "mri-ct", "mod": "MRI→CT brain, clinical implementation, n=28 (25 synthetic CTs generated)", "method": "Failure-mode / implementation audit", "key": "Inter-sequence motion in 9; HU misclassification at tissue/bone/air interfaces and post-op mesh degradation common — read before deploying", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13433486/", "tags": [], "kind": "MRI→CT", "must": false, "round": 4}, {"t": "MRI Planner FDA 510(k) clearance K211841 — synthetic CT for pelvis/brain/head-neck photon radiotherapy", "meta": "Spectronic / MRI Planner, FDA 510(k) K211841, 2022（监管记录）", "y": 2022, "cat": "mri-ct", "mod": "Regulatory: MRI→synthetic CT, pelvis/brain/head-neck photon RT", "method": "Cleared commercial synthetic-CT product", "key": "Gamma ≥99.8% in high-dose region in submission summary; one of few cleared cross-modality synthesis products", "url": "https://fda.innolitics.com/device/K211841", "tags": [], "kind": "监管", "must": false, "round": 4, "audit": "监管获批记录，非研究论文，留在 MRI→CT 类内标注。"}, {"t": "Cleared synthetic-CT solutions for brain MRI-only radiotherapy (MRCAT / syngo.via RT / MRI Planner / MR-Box)", "meta": "Validation paper naming four CE/FDA brain sCT solutions, 2025/26（监管与验证）", "y": 2026, "cat": "mri-ct", "mod": "Regulatory: Philips MRCAT, Siemens syngo.via RT, Spectronic MRI Planner, Therapanacea MR-Box", "method": "Comparative validation of cleared products", "key": "MRI→CT is the only cross-modality direction with cleared products found; MRCAT Head & Neck K213976 (2022), MRCAT Brain earlier", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12446756/", "tags": [], "kind": "监管", "must": false, "round": 4, "audit": "监管/验证记录，非研究论文，留在 MRI→CT 类内标注。"}, {"t": "CT-Based Pelvic T1-Weighted MR Image Synthesis Using UNet, UNet++ and CycleGAN", "meta": "Kalantar et al., *Frontiers in Oncology* 2021", "y": 2021, "cat": "ct-mri-none", "mod": "CT→T1 MRI pelvis", "method": "UNet / UNet++ / CycleGAN compared", "key": "CycleGAN sharpest; radiologists identified real vs synthetic with 67–100% accuracy; synthetic-trained bone segmentation transferred partly to real MRI", "url": "https://www.frontiersin.org/journals/oncology/articles/10.3389/fonc.2021.665807/full", "tags": ["GAN", "CycleGAN", "CNN / U-Net"], "kind": "CT→MRI", "must": false, "round": 4}, {"t": "Exploration of DL Methods for Synthetic T2-Weighted Pelvic MRI Generation from CT", "meta": "—, *J Imaging Informatics in Medicine* 2026", "y": 2026, "cat": "ct-mri-none", "mod": "CT→T2 MRI pelvis", "method": "cGAN generators ESAUNet / ResViT / CascadedGaze", "key": "ESAUNet PSNR 22.21 dB, SSIM 0.748, MAE 0.044; no significant overall-quality (p=0.294) or rectal-wall (p=0.358) difference, fine detail worse", "url": "https://link.springer.com/article/10.1007/s10278-026-01900-8", "tags": ["GAN", "Transformer"], "kind": "CT→MRI", "must": false, "round": 4}, {"t": "Synthetic MRI Generation from CT Scans for Stroke Patients", "meta": "Wen et al., *BioMedInformatics* 2023", "y": 2023, "cat": "ct-mri-none", "mod": "CT→T1 MRI brain, 181 pairs, 8 models", "method": "3D U-Net best of compared models", "key": "Enabled atlas registration and WM/GM/CSF segmentation similar to real MRI — planning/registration use, not diagnosis", "url": "https://mdpi-res.com/d_attachment/biomedinformatics/biomedinformatics-03-00050/article_deploy/biomedinformatics-03-00050.pdf?version=1694439929", "tags": ["CNN / U-Net"], "kind": "CT→MRI", "must": false, "round": 4}, {"t": "CT to MRI Style Transfer DL for Enhanced Detection of Brain Metastases", "meta": "Narayanan et al., CMIMI/SIIM 2024（会议论文）", "y": 2024, "cat": "ct-mri-none", "mod": "Non-contrast CT→virtual T2-FLAIR, 300 pairs / 280 patients", "method": "UNet++ style transfer", "key": "Neuroradiologist judged improved metastasis confidence (qualitative; sensitivity validation ongoing at report)", "url": "https://siim.org/wp-content/uploads/2024/08/CT-to-MRI-Style-Transfer-Deep-Learning_Narayanan.pdf", "tags": ["CNN / U-Net"], "kind": "CT→MRI", "must": false, "round": 4}, {"t": "Traumatic brain injury recovery prediction by harmonizing real brain CT and synthetic brain MRI", "meta": "Che et al., *Brain Communications* 2026", "y": 2026, "cat": "ct-mri-none", "mod": "CT→T1 MRI brain, traumatic brain injury outcome prediction", "method": "FP-GAN CT→T1 synthesis + harmonization", "key": "CT + synthetic MRI AUC 0.76±0.10 vs CT alone 0.68±0.13 for recovery prediction — downstream gain, not diagnostic equivalence", "url": "https://jaygshah.github.io/assets/documents/fcag123.pdf", "tags": ["GAN"], "kind": "CT→MRI", "must": false, "round": 4}, {"t": "CT-to-MRI Synthesis with Dual CycleGAN: Advancing Radiotherapy Planning in Brain Glioblastoma", "meta": "—, Research Square 2026（预印本）", "y": 2026, "cat": "ct-mri-none", "mod": "CT→T1 MRI brain glioblastoma, n=40", "method": "Dual CycleGAN", "key": "PSNR 15.3 dB, SSIM 0.60, FID 154.4; gross anatomy plausible, tumour margins imprecise — useful negative calibration", "url": "https://www.researchsquare.com/article/rs-10425342/v1.pdf?c=1785877327000", "tags": ["GAN", "CycleGAN"], "kind": "CT→MRI", "must": false, "round": 4}, {"t": "MRI-to-PET Cross-Modality Translation using GLA-GAN for Multi-Modal Diagnosis of Alzheimer's Disease", "meta": "Sikka et al., arXiv 2021（预印本；前身为 MICCAI SASHIMI 2018 MRI→FDG-PET 3D U-Net）", "y": 2021, "cat": "pet-mri", "mod": "MRI→FDG-PET brain, Alzheimer's disease", "method": "Global+local attention GAN, ROI/MS-SSIM losses", "key": "Improved AD diagnosis vs baselines (abstract-level numbers in index record)", "url": "https://arxiv.org/html/2108.02160v2", "tags": ["GAN"], "kind": "MRI→PET", "must": false, "round": 4}, {"t": "Bidirectional Mapping of Brain MRI and PET With 3D Reversible GAN for Diagnosis of Alzheimer's Disease", "meta": "—, *Frontiers in Neuroscience* 2021", "y": 2021, "cat": "pet-mri", "mod": "MRI↔FDG-PET brain, ADNI", "method": "3D reversible GAN (RevGAN)", "key": "Synthetic PET PSNR 29.42 dB, SSIM 0.818; synthetic MRI PSNR 24.97 dB, SSIM 0.675", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8080880/", "tags": ["GAN"], "kind": "MRI→PET", "must": false, "round": 4, "audit": "MRI↔PET 双向映射，按主方向计入 MRI→PET。"}, {"t": "A zero-dose synthetic baseline for personalized analysis of [18F]FDG-PET in Alzheimer's disease", "meta": "—, *Frontiers in Neuroscience* 2022", "y": 2022, "cat": "pet-mri", "mod": "MRI→expected-healthy FDG-PET baseline, 123 local + 600 ADNI", "method": "Two pix2pix-like cGANs (sketcher-refiner), trained on cognitively normal", "key": "Abs% 9.4%, PSNR 26.3 dB in cognitively normal; synthesizes expected healthy PET, not patient pathology — conceptually distinct", "url": "https://www.frontiersin.org/journals/neuroscience/articles/10.3389/fnins.2022.1053783/full", "tags": ["GAN"], "kind": "MRI→PET", "must": false, "round": 4}, {"t": "MRI-to-PET synthesis via deep learning for amyloid-β quantification in Alzheimer's disease", "meta": "Chen et al., *European Radiology* 2026", "y": 2026, "cat": "pet-mri", "mod": "MRI→amyloid PET, n=1,009, ADNI + 3 hospitals", "method": "ShareGAN 3D", "key": "External SSIM 0.898/0.899, PSNR 34.69/34.73 dB, SUVR R=0.758/0.828, Aβ +/− accuracy 88.5%/89.4% — triage-level, not replacement", "url": "https://link.springer.com/content/pdf/10.1007/s00330-025-12251-3.pdf", "tags": ["GAN"], "kind": "MRI→PET", "must": true, "round": 4}, {"t": "Functional imaging constrained diffusion for brain PET synthesis from structural MRI", "meta": "—, *Medical Image Analysis* 2026", "y": 2026, "cat": "pet-mri", "mod": "Structural MRI→brain PET, 293 FDG pairs; fine-tuned to amyloid tracers (PiB, flutemetamol, florbetapir)", "method": "Functional-imaging-constrained diffusion (FICD)", "key": "Downstream preclinical AD progression/cognition analyses improved; multi-tracer extension by fine-tuning", "url": "https://www.sciencedirect.com/science/article/abs/pii/S1361841526001131", "tags": ["扩散模型"], "kind": "MRI→PET", "must": false, "round": 4}, {"t": "Manifold diffusion transformer enables diagnostic multi-tracer PET synthesis from MRI for early detection of Alzheimer's disease (MaM-DiT)", "meta": "—, *Innovation Informatics* 2026", "y": 2026, "cat": "pet-mri", "mod": "MRI→Aβ + tau + FDG PET, 869 pairs / 3 centres", "method": "Modality-aware VAE + diffusion transformer", "key": "MAE 0.0361–0.0617 across tracers (index snippet truncated; verify before citing)", "url": "https://www.the-innovation.org/the-innovation-informatics/article/doi/10.59717/j.xinn-inform.2026.100048", "tags": ["扩散模型", "Transformer"], "kind": "MRI→PET", "must": false, "round": 4}, {"t": "Precision Synthesis of Multi-Tracer PET via VLM-Modulated Rectified Flow for Stratifying MCI (DIReCT++)", "meta": "—, arXiv 2026（预印本）", "y": 2026, "cat": "pet-mri", "mod": "MRI + clinical text→AV-45/FDG PET, ADNI/OASIS, MCI stratification", "method": "BiomedCLIP-conditioned rectified flow", "key": "MCI stratification claim; preprint, verify full text before citing", "url": "https://arxiv.org/html/2604.11176v3", "tags": ["流匹配 / 桥匹配"], "kind": "MRI→PET", "must": false, "round": 4}, {"t": "Cross-Modality Synthesis from CT to PET using FCN and GAN for Improved Automated Lesion Detection", "meta": "Ben-Cohen et al., arXiv 2018 / *Engineering Applications of AI*（预印本+期刊）", "y": 2018, "cat": "pet-ct-in", "mod": "CT→PET, 60 PET/CT, liver lesions", "method": "FCN + cGAN synthetic PET as false-positive-reduction layer", "key": "False positives/case 2.9→2.1 (−28%) using synthetic PET — synthetic PET as prior, not as scan", "url": "https://ar5iv.labs.arxiv.org/html/1802.07846", "tags": ["GAN", "CNN / U-Net"], "kind": "CT→PET", "must": false, "round": 4}, {"t": "Whole-body CT-to-PET synthesis using a customized transformer-enhanced GAN (CPGAN)", "meta": "Xu et al., *Physics in Medicine & Biology* 2025", "y": 2025, "cat": "pet-ct-in", "mod": "Whole-body CT→PET, 102 pairs / 27,240 slices", "method": "Transformer-enhanced GAN (CPGAN)", "key": "NRMSE (16.90±12.27)×10⁻⁴, PSNR 28.71±2.67 dB, SSIM 0.926±0.033", "url": "https://pubmed.ncbi.nlm.nih.gov/40367973/", "tags": ["GAN", "Transformer"], "kind": "CT→PET", "must": false, "round": 4}, {"t": "Pseudo PET synthesis from CT based on deep neural networks (MMF-PAE-GAN)", "meta": "Wang et al., *Physics in Medicine & Biology* 2025", "y": 2025, "cat": "pet-ct-in", "mod": "Dual-window CT→pseudo-PET, AutoPET", "method": "Two-stage GAN", "key": "PSNR 29.18 dB, SSIM 0.922, MAE 0.0094; slice sensitivity 85.3% / specificity 97.0%", "url": "https://pubmed.ncbi.nlm.nih.gov/40992395/", "tags": ["GAN"], "kind": "CT→PET", "must": false, "round": 4}, {"t": "Region-aware CT-to-PET image synthesis using deep learning for accurate lung cancer localization", "meta": "Sayed et al., *Scientific Reports* 2026", "y": 2026, "cat": "pet-ct-in", "mod": "CT→PET lung cancer localization", "method": "ResNet-9/patchGAN + tumour superimposition", "key": "PET PSNR 20.94 dB, SSIM 0.729; tumour-region SSIM 0.835 after superimposition — superimposition uses segmentation, check leakage before citing", "url": "http://nature.com/articles/s41598-026-80981-5", "tags": ["GAN"], "kind": "CT→PET", "must": false, "round": 4}, {"t": "3D CT-to-PET Translation via Latent Brownian Bridge Diffusion", "meta": "Mourya et al., arXiv 2026（预印本）", "y": 2026, "cat": "pet-ct-in", "mod": "3D CT→PET, lesion/SUV evaluation", "method": "VAE + Brownian-bridge diffusion (BBDM)", "key": "Lesion/SUV metrics improved vs competitors; authors explicitly state synthetic PET is a probabilistic estimate, not a replacement", "url": "https://arxiv.org/html/2609.12860", "tags": ["扩散模型", "流匹配 / 桥匹配"], "kind": "CT→PET", "must": false, "round": 4}, {"t": "Revealing Anatomical Structures in PET to Generate CT for Attenuation Correction (ASEG)", "meta": "Pan et al., MICCAI 2023", "y": 2023, "cat": "pet-to-ct", "mod": "Non-attenuation-corrected PET→pseudo-CT, 4 public datasets", "method": "Skeleton prediction + volume rendering", "key": "Better attenuation-correction similarity than baselines", "url": "https://conferences.miccai.org/2023/papers/545-Paper0469.html", "tags": [], "kind": "PET→CT", "must": false, "round": 4}, {"t": "Synthetic CT Generation from Time-of-Flight NAC PET for Whole-Body PET Attenuation Correction", "meta": "Chen, Wang, McMillan, ISBI / arXiv 2025（预印本+会议）", "y": 2025, "cat": "pet-to-ct", "mod": "TOF non-attenuation-corrected PET→synthetic CT whole-body, 35 pairs fine-tuned", "method": "Vector-quantized model", "key": "MAE 74.49 HU, PSNR 28.66 dB in body", "url": "https://arxiv.org/pdf/2504.07450", "tags": [], "kind": "PET→CT", "must": false, "round": 4}, {"t": "CT-Less Attenuation Correction Using Multiview Ensemble Conditional Diffusion Model on High-Resolution Uncorrected PET", "meta": "—, arXiv 2025（预印本）", "y": 2025, "cat": "pet-to-ct", "mod": "Non-attenuation-corrected PET→pseudo-CT brain, 159 head scans", "method": "Multiview ensemble conditional diffusion", "key": "MAE 32±10.4 HU; PET ROI error 1.48±0.68%", "url": "https://arxiv.org/pdf/2510.24805", "tags": ["扩散模型"], "kind": "PET→CT", "must": false, "round": 4}, {"t": "Deep learning-assisted ultra-fast/low-dose whole-body PET/CT", "meta": "Sanaat, Shiri, Arabi et al., *EJNMMI* 2021", "y": 2021, "cat": "low-pet", "mod": "Low-dose (1/8 time/activity) PET→full-dose PET whole-body, n=100", "method": "CycleGAN / ResNet compared", "key": "Lesion SUV bias 0.01% (CycleGAN); reader scores 4.92 brain, 3.88 trunk /5", "url": "https://link.springer.com/article/10.1007/s00259-020-05167-1", "tags": ["GAN", "CycleGAN"], "kind": "低剂量→全剂量", "must": false, "round": 4}, {"t": "Projection Space Implementation of DL-Guided Low-Dose Brain PET", "meta": "—, *Journal of Nuclear Medicine* 2020", "y": 2020, "cat": "low-pet", "mod": "Low-dose brain PET→full-dose, n=140, sinogram vs image space", "method": "3D U-Net in projection space", "key": "SUV bias 0.24±0.96% projection-space vs 1.05±1.44% image-space", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7456177/", "tags": ["CNN / U-Net"], "kind": "低剂量→全剂量", "must": false, "round": 4}, {"t": "Full-Dose PET Estimation from Low-Dose PET: pilot study", "meta": "Xiang et al., *Journal of Digital Imaging* 2019", "y": 2019, "cat": "low-pet", "mod": "Low-dose PET (1/10 counts)→full-dose PET", "method": "Residual CNN + adversarial loss", "key": "Early pilot for count-reduction PET synthesis", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6737135/", "tags": ["CNN / U-Net", "GAN"], "kind": "低剂量→全剂量", "must": false, "round": 4}, {"t": "S-CycleGAN low-dose PET recovery", "meta": "—, *PLOS ONE* 2020", "y": 2020, "cat": "low-pet", "mod": "Low-dose PET (10% dose)→full-dose PET", "method": "S-CycleGAN", "key": "SUVmax bias −3.7±16.2% at 10% dose — wide spread despite small mean bias", "url": "https://pmc.ncbi.nlm.nih.gov:443/articles/PMC7473560/", "tags": ["GAN", "CycleGAN"], "kind": "低剂量→全剂量", "must": false, "round": 4}, {"t": "Low-count SPECT to standard SPECT synthesis (bone SPECT)", "meta": "Pan et al., *EJNMMI Physics* 2022", "y": 2022, "cat": "low-spect", "mod": "1/7-time bone SPECT→standard SPECT", "method": "U2-Net", "key": "PSNR 40.8 dB, SSIM 0.788", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9192886/", "tags": ["CNN / U-Net"], "kind": "低剂量→全剂量", "must": false, "round": 4}, {"t": "Self-Supervised Ultrasound to MRI Fetal Brain Image Synthesis", "meta": "Jiao, Namburete, Papageorghiou, Noble, *IEEE TMI* 2020（会议版 MICCAI MLMI 2019, arXiv:1909.03483）", "y": 2020, "cat": "us-cross", "mod": "Unpaired fetal ultrasound→fetal brain MRI-like images", "method": "Unpaired adversarial + structural constraint + cross-modal attention", "key": "Realistic fetal brain MR-like images for communication/registration — the founding US→MRI work", "url": "https://www.robots.ox.ac.uk/~vgg/publications/2020/Jiao20a/jiao20a.pdf", "tags": ["GAN"], "kind": "超声→MRI", "must": true, "round": 4}, {"t": "Do High-Performance Image-to-Image Translation Networks Enable Discovery of Radiomic Features? MRI Synthesis from Ultrasound in Prostate Cancer", "meta": "Salmanpour et al., arXiv 2024（预印本）", "y": 2024, "cat": "us-cross", "mod": "Prostate ultrasound→MRI, 794 patients, TCIA Prostate-MRI-US-Biopsy", "method": "2D pix2pix/CycleGAN, 3D CycleGAN/UNet/autoencoder", "key": "SSIM >0.85 yet ~half of 186 radiomic features lost — key caution against image-metric-only claims", "url": "https://arxiv.org/pdf/2403.18651", "tags": ["GAN", "CycleGAN", "CNN / U-Net"], "kind": "超声→MRI", "must": true, "round": 4}, {"t": "Ultrasound to 3D MRI synthesis in glioma (pix2pix, 23 pairs)", "meta": "Singh et al. 2023（经综述表转引，引用前核对原文）", "y": 2023, "cat": "us-cross", "mod": "Ultrasound→3D MRI brain, 23 glioma pairs", "method": "pix2pix", "key": "Small paired pilot; details via review table only", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13481909/table/Tab1/", "tags": ["GAN"], "kind": "超声→MRI", "must": false, "round": 4}, {"t": "Echocardiography to Cardiac MRI View Transformation for Real-Time Blind Restoration", "meta": "Adalioglu et al., arXiv:2412.06445, 2024（预印本）", "y": 2024, "cat": "us-cross", "mod": "Echocardiography→cardiac MRI, Echo2MRI dataset", "method": "CycleGAN", "key": "Claimed cardiologist preference 78.9% — treat cautiously: pilot, temporal registration under-described in index record", "url": "https://arxiv.org/pdf/2412.06445", "tags": ["GAN", "CycleGAN"], "kind": "超声→MRI", "must": false, "round": 4}, {"t": "Compact Radiomics-Guided FiLM Conditioning for Ultrasound-to-MRI Translation", "meta": "NasMoh et al., MICCAI 2026 satellite（会议论文）", "y": 2026, "cat": "us-cross", "mod": "Prostate ultrasound→MRI", "method": "pix2pix + PCA-FiLM conditioning", "key": "Improved SSIM, preserved UCLA risk classification; conditioning uses MRI-derived radiomics — proof-of-concept, not deployable as-is", "url": "https://papers.miccai.org/miccai-2026-sat/MIRASOL_021.html", "tags": ["GAN"], "kind": "超声→MRI", "must": false, "round": 4}, {"t": "Research on obtaining pseudo CT images based on stacked GAN", "meta": "Sun et al., *Quantitative Imaging in Medicine and Surgery* 2021", "y": 2021, "cat": "us-cross", "mod": "Ultrasound→pseudo-CT cervix radiotherapy, 75 train / 10 test", "method": "Stacked GAN", "key": "MAE ~66.3–67.3 HU cross-validation; beat CycleGAN/style transfer", "url": "https://pdfs.semanticscholar.org/4c46/494538dd64ac5911a4447ae27768d424033e.pdf", "tags": ["GAN"], "kind": "超声→CT", "must": false, "round": 4}, {"t": "Synthetic CT Generation for Ultrasound-Based Prostate HDR Brachytherapy Using a Cycle Diffusion Model", "meta": "—, *Int J Radiat Oncol Biol Phys* 2025", "y": 2025, "cat": "us-cross", "mod": "Transrectal ultrasound→synthetic CT prostate brachytherapy, 10 patients + phantom", "method": "Cycle diffusion model", "key": "MAE 58.4±12.4 HU patients, 83.6±15.3 HU phantom; PSNR ~25.6 dB", "url": "https://www.sciencedirect.com/science/article/pii/S0360301625034145", "tags": ["扩散模型"], "kind": "超声→CT", "must": false, "round": 4}, {"t": "In-silico simulation study to generate CT images from ultrasound data by deep learning", "meta": "—, *BJR Artificial Intelligence* 2025", "y": 2025, "cat": "us-cross", "mod": "Raw RF ultrasound→CT-like images, simulated phantoms only (1,000×2)", "method": "pix2pix", "key": "SSIM 0.808–0.912, gCNR improved; no real-patient validation", "url": "https://academic.oup.com/bjrai/article/2/1/ubaf005/8090441", "tags": ["GAN"], "kind": "超声→CT", "must": false, "round": 4, "audit": "原始 RF 数据仿真体模，非真实普通 B 超图像，归超声↔其他模态并标注。"}, {"t": "Dual-Decomposition Spinal X-Ray Image Synthesizer Based on 3D Spinal Ultrasonic Data", "meta": "Huang et al., *IEEE Trans Industrial Informatics* 2024", "y": 2024, "cat": "us-cross", "mod": "Prior X-ray + 3D spinal ultrasound→current X-ray, scoliosis", "method": "Dual-decomposition synthesizer", "key": "SSIM 0.89, +17.1% vs baselines", "url": "https://research.polyu.edu.hk/en/publications/a-dual-decomposition-spinal-x-ray-image-synthesizer-based-on-thre/", "tags": [], "kind": "超声→X线", "must": false, "round": 4, "audit": "输入含既往 X 线 + 三维超声，不是纯超声→X 线，归该类并标注。"}, {"t": "UXDiff: Synthesis of X-ray Image from Ultrasound Coronal Image of Spine with Diffusion", "meta": "Zhou et al., MICCAI 2023", "y": 2023, "cat": "us-cross", "mod": "Spinal ultrasound coronal image→X-ray, scoliosis", "method": "Diffusion + angle embedding", "key": "Cobb-angle errors >5° in a significant portion (reviewer note) — not an X-ray replacement", "url": "https://conferences.miccai.org/2023/papers/703-Paper0139.html", "tags": ["扩散模型"], "kind": "超声→X线", "must": false, "round": 4}, {"t": "A diffusion-stimulated CT-US registration model (CT→synthetic ultrasound)", "meta": "—, *Medical Image Analysis* 2025", "y": 2025, "cat": "us-cross", "mod": "CT→synthetic ultrasound for 2D US–3D CT registration, abdominal phantom", "method": "Physics-diffusion synthesis + domain adaptation", "key": "Synthesis in service of registration; phantom validation", "url": "https://pubmed.ncbi.nlm.nih.gov/40344746/", "tags": ["扩散模型", "物理信息"], "kind": "CT/MRI→超声", "must": false, "round": 4}, {"t": "Beyond pixel alignment: Anatomy- and text-guided diffusion for CT/MRI-to-ultrasound synthesis", "meta": "—, 2026（索引记录，引用前核对原文）", "y": 2026, "cat": "us-cross", "mod": "CT/MRI→ultrasound, ReMIND brain + in-house brain/liver", "method": "Weakly supervised anatomy- and text-guided diffusion", "key": "Best quantitative results + downstream vessel segmentation in limited data (index record)", "url": "https://visualize.jove.com/43144660-beyond-pixel-alignment-anatomy-and-text-guided-diffusion-for-ctmri-to-ultrasound-synthesis", "tags": ["扩散模型"], "kind": "CT/MRI→超声", "must": false, "round": 4}, {"t": "Real-time MRI-ultrasound image translation under limited paired data using physically motivated conditional GAN", "meta": "—, 2026（索引记录，引用前核对原文）", "y": 2026, "cat": "us-cross", "mod": "Bidirectional MRI↔ultrasound, RESECT brain + μ-RegPro prostate", "method": "Physically motivated conditional GAN", "key": "~11 ms per 256² frame (index record)", "url": "https://visualize.jove.com/42567181-real-time-mri-ultrasound-image-translation-under-limited-paired-data-using-a-physically-motivated-conditional-gan", "tags": ["GAN", "物理信息"], "kind": "CT/MRI→超声", "must": false, "round": 4, "audit": "MRI↔超声双向翻译，归超声↔其他模态。"}, {"t": "X2CT-GAN: Reconstructing CT from Biplanar X-Rays with GANs", "meta": "Ying et al., CVPR 2019", "y": 2019, "cat": "xray-ct", "mod": "Biplanar chest X-ray→3D CT, LIDC-IDRI synthetic projections", "method": "GAN 2D→3D reconstruction", "key": "PSNR 26.19 dB, SSIM 0.656 (secondary summary); authors: not a CT replacement, small-anatomy artefacts", "url": "http://openaccess.thecvf.com/content_CVPR_2019/html/Ying_X2CT-GAN_Reconstructing_CT_From_Biplanar_X-Rays_With_Generative_Adversarial_Networks_CVPR_2019_paper.html", "tags": ["GAN"], "kind": "X线→CT", "must": false, "round": 4}, {"t": "MedNeRF: Medical Neural Radiance Fields for Reconstructing 3D-aware CT-Projections from a Single X-ray", "meta": "Corona-Figueroa et al., EMBC / arXiv 2022（预印本+会议）", "y": 2022, "cat": "xray-ct", "mod": "Single X-ray→3D-aware CT projections, chest (20 CT) + knee (5 CT) DRRs", "method": "Neural radiance fields (NeRF/GRAF)", "key": "Qualitative high-fidelity renderings on tiny data", "url": "https://arxiv.org/pdf/2202.01020", "tags": [], "kind": "X线→CT", "must": false, "round": 4}, {"t": "DX2CT: Diffusion Model for 3D CT Reconstruction from Bi or Mono-planar X-ray(s)", "meta": "Jeong, Yoo, Chun, arXiv 2024（预印本）", "y": 2024, "cat": "xray-ct", "mod": "Bi/mono-planar X-ray→3D CT (mostly synthetic projections)", "method": "Conditional diffusion + 3D positional-query ViT", "key": "Outperformed baselines on benchmarks (mostly DRR-derived ground truth)", "url": "https://arxiv.org/pdf/2409.08850", "tags": ["扩散模型", "Transformer"], "kind": "X线→CT", "must": false, "round": 4}, {"t": "Conditional Diffusion for 3D CT Volume Reconstruction from 2D X-rays (AXON)", "meta": "—, arXiv 2026（预印本）", "y": 2026, "cat": "xray-ct", "mod": "2D X-ray→3D CT, real paired X-ray/CT (LIDC-IDRI 232 paired + 220 in-house)", "method": "Brownian-bridge coarse reconstruction + ControlNet refinement", "key": "+11.9% PSNR, +11.0% SSIM vs strongest baseline at highest-resolution biplanar — key shift from DRR to real pairs", "url": "https://arxiv.org/pdf/2603.26509v2", "tags": ["扩散模型", "流匹配 / 桥匹配"], "kind": "X线→CT", "must": false, "round": 4}, {"t": "GeXCo: Geometry-Aware World Model Conditioning for Biplanar X-ray-to-CT", "meta": "—, arXiv 2026（预印本）", "y": 2026, "cat": "xray-ct", "mod": "Biplanar X-ray→CT, CT-RATE/LIDC/RadChestCT", "method": "Latent diffusion + JEPA world-model conditioning", "key": "Within 0.5 dB PSNR of best; better realism/anatomy/pathology metrics (FRD −16%, Dice +12.5%)", "url": "https://arxiv.deeppaper.ai/papers/2612.05724v1", "tags": ["扩散模型"], "kind": "X线→CT", "must": false, "round": 4}, {"t": "Synthetic CT Generation from CBCT Images via Deep Learning (sCTU-net)", "meta": "—, *Medical Physics* 2020", "y": 2020, "cat": "cbct-ct", "mod": "CBCT + planning CT→synthetic CT（同族：锥束 CT→计划 CT）", "method": "U-Net (sCTU-net)", "key": "MAE 18.98 vs 44.38 HU raw CBCT", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7067667/", "tags": ["CNN / U-Net"], "kind": "CBCT→CT（同族）", "must": false, "round": 4}, {"t": "CBCT-based synthetic CT generation using GANs with disentangled representation (sCTGAN)", "meta": "—, *Quantitative Imaging in Medicine and Surgery* 2021", "y": 2021, "cat": "cbct-ct", "mod": "CBCT→synthetic CT（同族）", "method": "Disentangled-representation GAN", "key": "MAE 32.70 HU, PSNR 34.12 dB, SSIM 0.86 vs CBCT MAE 70.56 HU", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8611465/", "tags": ["GAN"], "kind": "CBCT→CT（同族）", "must": false, "round": 4}, {"t": "Joint learning framework for multisite CBCT-to-CT translation using hybrid CNN-transformer + registration (SynREG)", "meta": "Hu et al., *Frontiers in Oncology* 2024", "y": 2024, "cat": "cbct-ct", "mod": "Multisite CBCT→CT（同族）", "method": "Hybrid CNN-Transformer + registration", "key": "MAE 16.81±8.42 HU, SSIM 94.34% vs CBCT 26.74 HU / 89.73%", "url": "https://www.frontiersin.org/journals/oncology/articles/10.3389/fonc.2024.1440944/full", "tags": ["Transformer", "CNN / U-Net"], "kind": "CBCT→CT（同族）", "must": false, "round": 4}, {"t": "Image synthesis of interictal SPECT from MRI and PET using machine learning", "meta": "—, *Frontiers in Neurology* 2024（前身 J Nucl Med 2023 摘要 P233）", "y": 2024, "cat": "spect-niche", "mod": "MRI/PET→interictal SPECT, 48 epilepsy patients", "method": "pix2pix GAN", "key": "Native-space SSIM +5.4% vs template; PET input best, MRI close. Essentially the sole cross-modality SPECT synthesis programme found; CT→SPECT apparently empty", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11234346/", "tags": ["GAN"], "kind": "MRI/PET→SPECT", "must": false, "round": 4}, {"t": "Generating 3D OCT from 2D Fundus Images via Diffusion Models (Fundus2OCT)", "meta": "—, Research Square 2025（预印本）", "y": 2025, "cat": "spect-niche", "mod": "2D fundus→3D OCT, UK Biobank, 32 B-scans/volume", "method": "Latent diffusion", "key": "FID 12.3 / FVD 58.7; ophthalmologist Turing 49–57% (chance); downstream AUC +4.2–8.6%", "url": "https://assets-eu.researchsquare.com/files/rs-6160112/v1_covered_46ad3403-a951-4787-8754-54bcb04fb99c.pdf", "tags": ["扩散模型"], "kind": "眼底→OCT", "must": false, "round": 4}, {"t": "MRI Virtual Histopathology from Weakly Paired Data", "meta": "—, MICCAI COMPAY workshop / PMLR 2021", "y": 2021, "cat": "spect-niche", "mod": "Prostate MRI→virtual histopathology, weakly paired", "method": "Dual CycleGAN closed loop", "key": "Realism at MR resolution only, explicitly not cellular-scale", "url": "https://pub-fad10fba280c45dba0823fd585acc08c.r2.dev/pdf/6bf36c553f2cffa07b0e1986cee93489fe0a43e0.pdf?v=1789167341", "tags": ["GAN", "CycleGAN"], "kind": "MRI↔组织学", "must": false, "round": 4}, {"t": "MRI↔histology synthesis with CycleGAN + segmentation constraint (Allen atlas)", "meta": "Mancini et al., ISMRM 2019（会议摘要）", "y": 2019, "cat": "spect-niche", "mod": "Brain MRI↔histology, Allen atlas, synthesis-based registration", "method": "CycleGAN + segmentation constraint", "key": "Early MRI↔histology translation for registration", "url": "http://cds.ismrm.org/protected/19MProceedings/PDFfiles/0832.html", "tags": ["GAN", "CycleGAN"], "kind": "MRI↔组织学", "must": false, "round": 4}, {"t": "Style transfer between Microscopy and MRI via GAN in small sample settings", "meta": "—, arXiv 2023（预印本）", "y": 2023, "cat": "spect-niche", "mod": "MRI→GFAP histology, corpus callosum, small samples", "method": "Conditional GAN style transfer", "key": "Small-sample microscopy↔MRI translation", "url": "https://arxiv.org/html/2310.10414v2", "tags": ["GAN"], "kind": "MRI↔组织学", "must": false, "round": 4}, {"t": "UniSyn: Generative Foundation Model for Universal Medical Image Synthesis across MRI, CT and PET", "meta": "Wang et al., MICCAI 2025", "y": 2025, "cat": "unified", "mod": "Universal synthesis across MRI/CT/PET, brain", "method": "NeuroCLIP metadata conditioning + synthesis network", "key": "Foundation-model direction for cross-modality synthesis; no clinical superiority proof", "url": "https://papers.miccai.org/miccai-2025/0976-Paper2865.html", "tags": ["Transformer"], "kind": "统一/基础模型", "must": false, "round": 4}, {"t": "Any2all: Unified Framework for Multimodal Image Reconstruction and Synthesis using Denoising Diffusion", "meta": "—, arXiv 2026（预印本）", "y": 2026, "cat": "unified", "mod": "Single diffusion model on PET/MR/CT stack, 226 brain cases, virtual inpainting", "method": "Unconditional denoising diffusion, any-to-all synthesis", "key": "One model for cross-modality reconstruction/synthesis (preprint)", "url": "https://arxiv.org/html/2602.08249v1", "tags": ["扩散模型"], "kind": "统一/基础模型", "must": false, "round": 4}, {"t": "Cross-modality Neuroimage Synthesis: A Survey", "meta": "Xie et al., *ACM Computing Surveys* 2024（二手记录，引用前核对）", "y": 2024, "cat": "unified", "mod": "Survey: cross-modality brain image synthesis", "method": "Survey", "key": "Taxonomy of cross-modality neuroimage synthesis methods", "url": "https://lacuna.tiptreesystems.com/work/a-survey-of-cross-modality-brain-image-synthesis", "tags": [], "kind": "综述/基准", "must": false, "round": 4, "audit": "跨模态综述，归统一模型/基础模型一并阅读并标注。"}, {"t": "Generative AI for medical image synthesis: systematic review (evaluation practice)", "meta": "—, arXiv:2407.00116, 2024（预印本）", "y": 2024, "cat": "unified", "mod": "Systematic review of generative medical image synthesis", "method": "Systematic review", "key": "No standardised evaluation across the field — cross-paper metric comparison is unsafe", "url": "https://arxiv.org/pdf/2407.00116", "tags": [], "kind": "综述/基准", "must": false, "round": 4, "audit": "跨模态综述，归统一模型/基础模型一并阅读并标注。"}, {"t": "Virtual contrast-enhanced breast MRI sparing gadolinium (confidence-routing simulation)", "meta": "Chen et al., arXiv:2611.00140, 2026（预印本，经二手摘要转引，引用前核对原文）", "y": 2026, "cat": "mri-breast", "mod": "Non-contrast breast MRI→virtual contrast-enhanced MRI", "method": "Virtual contrast synthesis + confidence routing", "key": "AUROC: NC 0.865, NC+VCE 0.901, real CE 0.945; ~40% could avoid CE in confidence-routing simulation (secondary summary)", "url": "https://pycad.co/blog/virtual-contrast-breast-mri-spares-gadolinium/", "tags": [], "kind": "零剂量合成", "must": false, "round": 4}, {"t": "Diffusion model-based contrast-enhanced CT synthesis for breast cancer RT (SynDiff)", "meta": "—, 2025", "y": 2025, "cat": "ct-other", "mod": "NCCT→CECT breast, 194 patients, radiotherapy", "method": "Diffusion model (SynDiff)", "key": "Internal/external PSNR 28.56/26.97 dB, SSIM 0.943/0.940", "url": "https://pubmed.ncbi.nlm.nih.gov/41308043/", "tags": ["扩散模型"], "kind": "零剂量合成", "must": false, "round": 4}, {"t": "Enhanced Visualization: Transforming Non-Contrast into Contrast-Enhanced CT Through Advanced GANs", "meta": "—, *Journal of Clinical Medicine* 2026", "y": 2026, "cat": "ct-chest", "mod": "NCCT→synthetic CECT, mediastinal/lymph-node", "method": "Advanced GAN synthesis", "key": "Quantitative gains marginal (MAE 20.87 vs 21.26) despite qualitative preference — cautionary", "url": "https://pubmed.ncbi.nlm.nih.gov/41897594/", "tags": ["GAN"], "kind": "零剂量合成", "must": false, "round": 4}, {"t": "FreqRefine-DDPM: Virtual Contrast-Enhanced CT from Non-Contrast CT", "meta": "Sun et al., ASTRO 2026（会议摘要）", "y": 2026, "cat": "ct-headneck", "mod": "NCCT→virtual CECT nasopharynx, n_test=21", "method": "Frequency-refined DDPM", "key": "MAE 12.42±4.65 HU, PSNR 30.96 dB, SSIM 0.962 (conference abstract)", "url": "https://amportal.astro.org/sessions/pqa-05-22824/freqrefine-ddpm-virtual-contrast-enhanced-ct-synthesis-from-non-contrast-ct-via-frequency-dom-112721", "tags": ["扩散模型"], "kind": "零剂量合成", "must": false, "round": 4}, {"t": "基于跨模态生成与交叉注意力的乳腺超声诊断 [Breast ultrasound diagnosis based on cross-modal generation and cross-attention]", "meta": "傅力嘉 Fu Lijia et al., *中国医学物理学杂志 Chinese Journal of Medical Physics* 2026, 43(7):889-（中文期刊）", "y": 2026, "cat": "us-bmode", "mod": "B-mode (segmented breast lesion) → generated CEUS image, fused with real B-mode for diagnosis; 677 patients, retrospective, centre count not in abstract", "method": "CNN-Transformer segmentation → conditional GAN (ResNet-34 encoder) CEUS synthesis → Inception-v3 dual-branch cross-attention fusion", "key": "Diagnostic AUC 0.930 with generated CEUS vs 0.868 best single-modal B-mode; no SSIM / reader-realism reported in abstract — diagnostic gain only, image fidelity unverified", "url": "https://cjournal.hep.com.cn/1005-202X/CN/PDF/10.3969/j.issn.1005-202X.2026.07.008", "tags": ["GAN"], "must": false, "round": 5, "kind": "B超→高阶模态（直接合成）"}, {"t": "基于深度学习的乳腺超声应变弹性图像生成模型的应用研究 [Application value of a deep learning-based model for generating strain elastography images using breast grayscale ultrasound images]", "meta": "李洋 Li Yang et al., *中华医学超声杂志（电子版） Chinese Journal of Medical Ultrasound (Electronic Edition)* 2024, 21(6):563-570（中文期刊）", "y": 2024, "cat": "us-bmode", "mod": "Grayscale B-mode → strain elastogram, breast; 1,336 image sets (882 train / 354 val / 100 test), Xijing Hospital 2019–2022, single-centre retrospective", "method": "GAN with Transformer + U-Net generator, dual discriminators for mapped / raw E-mode", "key": "NCC real vs generated 0.70±0.08 (0.50–0.86); reader authenticity 0.49 (≈chance); Tsukuba kappa 0.61 generated vs 0.57 real; BI-RADS AUC differences n.s.", "url": "https://chaosheng.cma-cmc.com.cn/CN/10.3877/cma.j.issn.1672-6448.2024.06.003", "tags": ["GAN", "Transformer"], "must": false, "round": 5, "kind": "B超→高阶模态（直接合成）"}, {"t": "Towards robust multimodal ultrasound classification for liver tumor diagnosis: A generative approach to modality missingness", "meta": "Guo J. et al., *Computer Methods and Programs in Biomedicine* 2025, 265:108759", "y": 2025, "cat": "us-bmode", "mod": "B-mode → colour Doppler flow imaging (CDFI) and reverse, liver tumours, missing-modality framing; 359 cases, single hospital, retrospective", "method": "U-GAT-IT / MSA-GAN cross-modal reconstruction for missing modality + modality-weighted classifier", "key": "Generated CDFI PSNR >20, MS-SSIM >0.7; with supplementary generated CDFI accuracy 87.10%, AUC 0.92 vs full-modality 88.57%, AUC 0.95 — first journal (non-conference) forward B-mode→Doppler image paper in this index", "url": "https://pubmed.ncbi.nlm.nih.gov/40188576/", "tags": ["GAN"], "must": false, "round": 5, "kind": "B超→高阶模态（直接合成）", "audit": "B 超→彩色多普勒为主、含反向生成，按正向计入。"}, {"t": "Feature Imputation for Missing Modalities in Multimodal Ultrasound Model", "meta": "Er Z., Yu D., Qian X., MLMI 2025 workshop / Springer 2026（会议工作坊）", "y": 2026, "cat": "us-bmode", "mod": "B-mode features → imputed colour-Doppler + elastography features (feature-level, NO image generated), breast / thyroid / liver cancer", "method": "USFIM feature imputation + knowledge distillation, two-stage training", "key": "Improved diagnostic accuracy / robustness across 3 organs; numeric results not in indexed abstract (paywalled) — counted separately from direct image synthesis", "url": "https://link.springer.com/chapter/10.1007/978-3-032-09513-8_28", "tags": [], "must": false, "round": 5, "kind": "D·特征级补全（无图像）", "audit": "特征级补全，不生成图像，归 B 超高阶模态并标注。"}];
+/* ---------- 四大类目录（一级一二三四 / 二级阿拉伯数字 / 三级括号数字） ---------- */
+var TAX=[
+ {id:"g1",num:"一、",title:"MRI 无造影剂 → 有造影剂",children:[
+  {id:"mri-brain",title:"脑部",desc:"无造影剂多序列已含肿瘤生物学信号，合成质量最高；小病灶、环形强化与小血管始终是短板。"},
+  {id:"mri-trunk",title:"躯干器官",children:[
+   {id:"mri-breast",title:"乳腺",desc:"零剂量不靠谱、减剂量可行；含 MAMA-SYNTH 指标分析。"},
+   {id:"mri-cardiac",title:"心脏",desc:"虚拟原生增强：电影序列/原生 T1 生成延迟强化，前瞻多中心。"},
+   {id:"mri-nasopharynx",title:"鼻咽",desc:"含联邦学习 14 中心与多中心外部验证。"},
+   {id:"mri-liver",title:"肝脏",desc:"无造影剂生成多期相增强。"},
+   {id:"mri-prostate",title:"前列腺",desc:"外部验证 + PI-RADS 评价。"}]},
+  {id:"mri-niche",title:"冷门器官",children:[
+   {id:"mri-rectum",title:"直肠",desc:"直肠癌模拟增强，多中心。"},
+   {id:"mri-msk",title:"肌骨",desc:"类风湿腕关节、强直性脊柱炎合成炎症/增强影像。"},
+   {id:"mri-spine",title:"脊柱",desc:"脊柱肿瘤模拟增强，多中心。"},
+   {id:"mri-vessel",title:"血管壁",desc:"无造影剂生成血管壁增强影像。"}]},
+  {id:"mri-quant",title:"定量成像",desc:"合成 DCE 药代参数图（Ktrans/ve/vp）或由 MR 指纹/定量采集生成增强。注意 DCE 参数图输入已含造影剂，条目中标注。"}]},
+ {id:"g2",num:"二、",title:"CT 无造影剂 → 有造影剂",children:[
+  {id:"ct-abdomen",title:"腹部与肝脏",desc:"无造影剂 CT 生成多期增强；训练对常来自双能虚拟平扫，比真实平扫容易。"},
+  {id:"ct-headneck",title:"头颈部",desc:"含虚拟 CTA（3,709 例）、鼻咽与双能增强生成。"},
+  {id:"ct-chest",title:"胸部与纵隔",desc:"含光子计数 CT 虚拟增强（胸腹多部位）。"},
+  {id:"ct-kidney",title:"肾脏",desc:"含 2 条有造影剂期相转换（缺失期相补全），不是无造影剂→有造影剂，条目中标注。"},
+  {id:"ct-cardiac",title:"心脏",desc:"无造影剂心脏 CT 生成增强。"},
+  {id:"ct-other",title:"其他",desc:"盆腔宫颈、脑灌注参数图、乳腺与通用文本条件模型。"}]},
+ {id:"g3",num:"三、",title:"跨模态合成",children:[
+  {id:"ct-mri",title:"CT → MRI",children:[
+   {id:"ct-mri-none",title:"生成无造影剂序列",desc:"CT 生成 T1/T2/FLAIR 等无造影剂序列；软组织对比不在 CT 里，定位配准/计划/分诊。"},
+   {id:"ct-mri-ce",title:"生成有造影剂序列",desc:"空白：本索引未找到 CT 直接生成有造影剂 MRI 序列的工作，保留作空白标注。"}]},
+  {id:"mri-ct",title:"MRI → CT",desc:"跨模态里唯一饱和且已临床部署的方向：放疗剂量计算与 PET 衰减校正，终点是剂量 gamma。含综述与监管记录。"},
+  {id:"pet",title:"PET 合成",children:[
+   {id:"pet-mri",title:"MRI → PET",desc:"脑/阿尔茨海默为主，最大队列 1,009 例，定位分诊。"},
+   {id:"pet-ct-in",title:"CT → PET",desc:"代谢信息不在 CT 里，本质是概率先验，幻觉风险未前瞻量化。"},
+   {id:"pet-to-ct",title:"PET → CT",desc:"为衰减校正生成伪 CT。"}]},
+  {id:"us",title:"超声相关",children:[
+   {id:"us-cross",title:"超声 ↔ 其他模态",desc:"超声→MRI/CT/X 线与 CT/MRI→超声，薄而器官特异，常为仿真/体模或配准驱动。"},
+   {id:"us-bmode",title:"普通 B 超 → 造影 / 弹性 / 多普勒",desc:"直接合成 14 篇（造影 3、弹性 8、多普勒 3），另含理论、综述与特征级补全各 1 篇并标注。"}]},
+  {id:"xray-ct",title:"X 线 → CT",desc:"多数用 DRR 合成投影作真值，真实配对刚起步。"},
+  {id:"cbct-ct",title:"CBCT → CT",desc:"同族跨模态（锥束 CT→计划 CT），比 MRI→CT 容易得多，单独标注。"},
+  {id:"spect-niche",title:"SPECT 与小众模态对",desc:"SPECT 合成近乎空白；另含超极化气体、眼底→OCT、MRI↔组织学。"},
+  {id:"unified",title:"统一模型 / 基础模型",desc:"ResViT、UniSyn、Any2all 与跨模态综述；尚无临床优越性证据。"}]},
+ {id:"g4",num:"四、",title:"低剂量 → 高剂量",children:[
+  {id:"low-gad",title:"钆剂量削减（MRI）",desc:"保留少量真实钆剂作锚点，含心脏灌注减剂量；证据最强，小病灶仍是硬伤。"},
+  {id:"low-iodine",title:"碘剂量 / 低管电压（CT）",desc:"碘减量、对比放大（低碘档）与低管电压重建。"},
+  {id:"low-pet",title:"低计数 PET → 全剂量 PET",desc:"低计数/短时间采集生成全剂量 PET。"},
+  {id:"low-spect",title:"低剂量 SPECT",desc:"低计数骨 SPECT 生成标准 SPECT。"}]},
+ {id:"app",num:"附录、",title:"综述与基准",desc:"范围综述、荟萃分析、BraSyn/MAMA-SYNTH 基准、方法学与临床试验注册，不混进四大类。"}
+];
+var NODE={},PARENT={},DEPTH={},SIBIDX={},LEAVES=[];
+(function walk(nodes,parent,depth){
+  nodes.forEach(function(n,i){
+    NODE[n.id]=n;PARENT[n.id]=parent;DEPTH[n.id]=depth;SIBIDX[n.id]=i;
+    if(n.children)walk(n.children,n.id,depth+1);else LEAVES.push(n.id);
+  });
+})(TAX,null,0);
+var CAT_TITLES=(typeof window!=="undefined"&&window.CAT_TITLES_SAVED)||{};
+function titleOf(id){return CAT_TITLES[id]||NODE[id].title;}
+function prefixOf(id){
+  var d=DEPTH[id];
+  if(d===0)return NODE[id].num;
+  if(d===1)return (SIBIDX[id]+1)+". ";
+  return "（"+(SIBIDX[id]+1)+"）";
+}
+function labelOf(id){return prefixOf(id)+titleOf(id);}
+function pathOf(id){
+  var parts=[],cur=id;
+  while(cur){parts.unshift(labelOf(cur));cur=PARENT[cur];}
+  return parts.join(" / ");
+}
+function leavesOf(id){
+  if(!NODE[id].children)return [id];
+  var out=[];
+  NODE[id].children.forEach(function(c){out=out.concat(leavesOf(c.id));});
+  return out;
+}
+function inCat(p,id){return id==="all"||leavesOf(id).indexOf(p.cat)>=0;}
+var CATDESC={},SHORT={};
+Object.keys(NODE).forEach(function(id){
+  if(NODE[id].desc)CATDESC[id]=NODE[id].desc;
+});
+function refreshShort(){
+  Object.keys(NODE).forEach(function(id){SHORT[id]=labelOf(id);});
+  PAPERS.forEach(function(p){p.catlabel=pathOf(p.cat);});
+}
+var CAT_ORDER=LEAVES.slice();
+var GROUPS=TAX.map(function(g){return {id:g.id,name:labelOf(g.id),cats:leavesOf(g.id)};});
+refreshShort();
+var state={cat:"all",q:"",method:"",kind:"",era:"",sort:"cat-new",expandAll:false};
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function md(s){return esc(s).replace(/\*([^*]+)\*/g,"<em>$1</em>");}
+function host(u){try{return new URL(u).hostname.replace(/^www\./,"");}catch(e){return u;}}
+function countCat(id){return PAPERS.filter(function(p){return inCat(p,id);}).length;}
+
+/* ---------- tabs ---------- */
+var tabs=document.querySelectorAll(".tab");
+function showPanel(name){
+  tabs.forEach(function(t){t.setAttribute("aria-selected",t.dataset.panel===name);});
+  document.querySelectorAll(".panel").forEach(function(pn){
+    pn.classList.toggle("active",pn.id==="panel-"+name);
+  });
+  window.scrollTo({top:0});
+}
+tabs.forEach(function(t){t.addEventListener("click",function(){showPanel(t.dataset.panel);});});
+document.querySelectorAll("[data-goto]").forEach(function(b){
+  b.addEventListener("click",function(){showPanel(b.dataset.goto);});
+});
+
+/* ---------- search: Chinese terms map to English synonyms ---------- */
+var SYN={
+ "脑":["brain","cerebral","glioma","neuro"],"胶质瘤":["glioma"],"转移瘤":["metastases","metastasis"],
+ "乳腺":["breast","mammary"],"前列腺":["prostate"],"肝":["liver","hepatic"],"心脏":["cardiac","heart","myocardial"],
+ "鼻咽":["nasopharyngeal","nasopharynx"],"脊柱":["spine","spinal"],"直肠":["rectal","rectum"],
+ "肾":["kidney","renal"],"胰腺":["pancreas","pancreatic"],"垂体":["pituitary"],"肺":["lung","pulmonary"],
+ "儿童":["pediatric","paediatric","children"],"血管":["vascular","angiography","cta","vessel"],
+ "灌注":["perfusion"],"光子计数":["photon-counting","photon counting"],"弹性":["elastography"],
+ "多普勒":["doppler","cdfi"],"伪造影":["pseudo-contrast","ceus"],"虚拟弹性":["virtual elastography","elastography"],"合成多普勒":["doppler","cdfi"],"缺失模态":["missingness","missing modalities","missing modality"],"中文":["中文期刊"],"甲状腺":["thyroid"],"微血管":["microvascular","microvessel"],"光声":["photoacoustic"],"声速":["speed-of-sound","sound speed"],"造影超声":["ceus","contrast-enhanced ultrasound"],"灌注图":["perfusion"],"超声":["ultrasound","sonography"],"造影":["contrast"],"无造影剂":["noncontrast","non-contrast","contrast-free","unenhanced"],"有造影剂":["contrast-enhanced","enhanced"],"造影剂":["contrast"],
+ "扩散":["diffusion","ddpm"],"流匹配":["flow matching","bridge matching"],"桥匹配":["bridge matching"],
+ "零剂量":["zero","contrast-free","noncontrast","non-contrast","without gadolinium","gadolinium-free"],
+ "低剂量":["low-dose","low dose","reduced dose","dose reduction"],"减剂量":["dose reduction","reduced"],
+ "放大":["amplification","boost","enhancement boost"],"前瞻":["prospective"],"联邦":["federated"],
+ "不确定性":["uncertainty"],"幻觉":["hallucination","false positive"],"读片":["reader study","radiologist"],
+ "多中心":["multicenter","multicentre","multi-center"],"双能":["dual-energy","dual energy"],
+ "碘":["iodine","iodinated"],"钆":["gadolinium","gbca"],"平扫":["noncontrast","non-contrast","unenhanced"],
+ "增强":["enhancement","enhanced"],"合成":["synthesis","synthetic","generation"],
+ "手持":["handheld","point-of-care","portable"],"平面波":["plane wave","plane-wave"],
+ "低场":["low-field","low field","ultra-low"],"指纹":["fingerprinting"],
+ "定量":["quantitative","ktrans"],"分诊":["triage"],"挑战赛":["challenge"],"综述":["review"],
+ "监管":["fda","510(k)","clearance"],"获批":["fda","clearance"],"预印本":["arxiv","research square","medrxiv","biorxiv","preprint"],"放疗":["radiotherapy","radiation oncology","vmat"],"剂量计算":["dose","gamma"],"眼底":["fundus"],"组织学":["histology","histopathology"],"脊柱侧弯":["scoliosis","spine"],"阿尔茨海默":["alzheimer"],"淀粉样":["amyloid"],"胎儿":["fetal"],"宫颈":["cervix","cervical"]
+};
+function queryTerms(q){
+  return q.trim().toLowerCase().split(/[\s,，、;；]+/).filter(Boolean);
+}
+function termVariants(term){
+  var out=[term];
+  Object.keys(SYN).forEach(function(k){
+    if(term===k||term.indexOf(k)>=0)SYN[k].forEach(function(v){out.push(v);});
+  });
+  return out;
+}
+function blobOf(p){
+  return (p.t+" "+p.meta+" "+p.mod+" "+p.method+" "+p.key+" "+pathOf(p.cat)+" "+(p.audit||"")+" "+(p.kind||"")+" "+p.tags.join(" ")+" "+p.y).toLowerCase();
+}
+function matchesQuery(p,q){
+  var terms=queryTerms(q);
+  if(!terms.length)return true;
+  var blob=blobOf(p);
+  return terms.every(function(term){
+    return termVariants(term).some(function(v){return blob.indexOf(v)>=0;});
+  });
+}
+function highlight(text,q){
+  var out=esc(text);
+  var vars=[];
+  queryTerms(q).forEach(function(term){
+    termVariants(term).forEach(function(v){if(v.length>=2)vars.push(v);});
+  });
+  vars=vars.filter(function(v,i){return vars.indexOf(v)===i;})
+           .sort(function(a,b){return b.length-a.length;});
+  vars.forEach(function(v){
+    var re=new RegExp("("+v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi");
+    out=out.replace(re,"<mark>$1</mark>");
+  });
+  return out;
+}
+
+var LANES=[{"name": "一·MRI 无造影剂→有造影剂", "sub": "脑部 / 躯干 / 冷门 / 定量", "color": "#1756a9"}, {"name": "二·CT 无→有 / 三·B 超→高阶", "sub": "CT 按器官 + B 超造影/弹性", "color": "#2e7d6b"}, {"name": "四·低剂量→高剂量", "sub": "证据线：先落地", "color": "#1e6b3a"}, {"name": "三·MRI→CT", "sub": "跨模态：已部署", "color": "#6d5a8f"}, {"name": "三·CT→MRI / PET 合成", "sub": "跨模态：概率先验", "color": "#b06a28"}, {"name": "三·超声/X线/统一模型", "sub": "跨模态：薄而活跃", "color": "#5f6b76"}];
+var NODES=[{"lane": 0, "y": 2019, "label": "Kleesiek · 零剂量脑", "find": "Can Virtual Contrast Enhancement in Brain MRI", "why": "零剂量路线代表作：敏感度 91.8%、特异度 91.2%，但环形强化模糊、有假阳性、漏小血管。"}, {"lane": 0, "y": 2021, "label": "Zhang · 心脏 VNE", "find": "Toward Replacing Late Gadolinium", "why": "原生 T1+电影序列生成心脏延迟增强（虚拟原生增强），心脏成为零剂量最有希望的器官之一。"}, {"lane": 0, "y": 2023, "label": "Müller-Franzes 乳腺", "dy": -18, "find": "Reduce the Need for Contrast Agents in Breast", "why": "9,751 例乳腺 MRI：模拟低剂量与真实增强不可区分，纯平扫能被识破。减剂量行、零剂量不行的最硬证据。"}, {"lane": 0, "y": 2024, "label": "BraSyn 基准", "find": "Brain Tumor Segmentation (BraTS) Challenge 2023", "why": "评价从「像不像」改成 SSIM + 下游分割 Dice，脑合成的标准化考场。"}, {"lane": 0, "y": 2025, "label": "Piening · 不确定性", "find": "Conditional Generative Models for Contrast-Enhanced", "why": "后验采样 50 次量化不确定性，与误差相关 r=0.63–0.68。查幻觉终于有了工具。"}, {"lane": 0, "y": 2026, "label": "TuLaBM 流/桥匹配", "find": "TuLaBM", "why": "潜空间桥匹配做脑增强合成，0.097 秒/图。速度问题基本解决，诊断互换性问题没有。"}, {"lane": 1, "y": 2020, "label": "DyeFreeNet · 腹部 CT", "find": "DyeFreeNet", "why": "CT 平扫→增强的早期系统工作，CT 线比 MRI 晚两年起步。"}, {"lane": 1, "y": 2023, "label": "Yao · 虚拟弹性", "find": "Virtual elastography ultrasound", "why": "B 超→虚拟应变弹性，4,580 例/15 中心。B 超高阶模态里第一个成规模的方向；2026 年可辨识性理论提醒合成的是统计相关。"}, {"lane": 1, "y": 2025, "label": "Chen · 伪造影超声", "find": "Pseudo-Contrast-enhanced US", "why": "B 超生成伪造影超声（7 中心），外部 SSIM 0.84–0.88。B 超→造影里证据最强的一篇。"}, {"lane": 1, "y": 2026, "label": "合成 CTA 上规模", "find": "synthetic CT angiography", "why": "无造影 CT 合成头颈 CTA，3,709 例/5 医院。CT 线从合成一期图走向合成一个检查。"}, {"lane": 2, "y": 2018, "label": "Gong · 10% 钆剂量", "find": "Deep learning enables reduced gadolinium", "why": "全领域起点之一：只用 10% 钆剂量生成脑增强图。保留真实造影剂作锚点，这条线至今证据最强。"}, {"lane": 2, "y": 2021, "label": "Haubold · 碘减半", "find": "Contrast agent dose reduction in computed tomography", "why": "CT 碘剂量减 50% 病理一致性 100%，减 80% 就崩。给能减多少划了第一条实测线。"}, {"lane": 2, "y": 2021, "label": "低剂量 PET", "dy": 20, "find": "ultra-fast/low-dose whole-body PET", "why": "1/8 剂量 PET→全剂量，病灶 SUV 偏倚 0.01%。核医学的减剂量线与钆/碘同理：有锚点。"}, {"lane": 2, "y": 2022, "label": "Bône · 1/4 剂量读片", "find": "Can Deep Learning Replace Gadolinium in Neuro-Oncology", "why": "1/4 剂量脑 MRI：>10 mm 病灶敏感度 83%，全部尺寸只有 56%。小病灶是共同硬伤。"}, {"lane": 2, "y": 2025, "label": "Shen · 双低 CT", "find": "dual-low dose CT pulmonary angiography", "why": "低辐射+低碘双低 CT 肺动脉造影前瞻性试验。低碘档放大属于减剂量线；标准剂量放大已剔除。"}, {"lane": 3, "y": 2019, "label": "dense CycleGAN 合成 CT", "find": "dense cycle consistent GANs", "why": "MRI↔CT 非配对合成早期代表：脑 MAE 55.7 HU、盆腔 50.8 HU。"}, {"lane": 3, "y": 2022, "label": "MRI Planner 获批", "find": "MRI Planner FDA 510(k)", "why": "合成 CT 产品获 FDA 510(k)（K211841）。跨模态里唯一走到监管获批的方向——为放疗剂量计算。"}, {"lane": 3, "y": 2024, "label": "SynthRAD2023 挑战", "find": "SynthRAD2023 challenge report", "why": "1,080 例多中心基准：光子 gamma ≥98.1%，且图像相似度不预测剂量精度。硬终点的标杆。"}, {"lane": 3, "y": 2026, "label": "SynthRAD2025", "find": "SynthRAD2025 challenge report", "why": "2,362 例扩到头颈/胸/腹：光子 gamma >98%，质子约 85%。胸腹与质子仍是短板（预印本）。"}, {"lane": 4, "y": 2018, "label": "Ben-Cohen CT→PET", "find": "Cross-Modality Synthesis from CT to PET", "why": "合成 PET 作假阳性抑制层，假阳性/例 2.9→2.1。CT→PET 从一开始就是概率先验的定位。"}, {"lane": 4, "y": 2021, "label": "Kalantar CT→MRI", "find": "CT-Based Pelvic T1-Weighted MR Image Synthesis", "why": "盆腔 CT→T1 MRI：读片者 67–100% 能分辨真假。CT 里没有软组织对比，任务本质病态。"}, {"lane": 4, "y": 2025, "label": "CPGAN 全身 CT→PET", "find": "Whole-body CT-to-PET synthesis", "why": "102 例全身 CT→PET，SSIM 0.926。指标好看，但代谢信息不在 CT 里。"}, {"lane": 4, "y": 2026, "label": "Chen 淀粉样 PET", "find": "amyloid-β quantification", "why": "MRI→淀粉样 PET，1,009 例：外部 Aβ 判定准确率约 89%。PET 合成的分诊级证据天花板。"}, {"lane": 5, "y": 2019, "label": "X2CT-GAN", "find": "X2CT-GAN", "why": "双平面 X 线→3D CT 的开山作，作者自陈不是 CT 替代。"}, {"lane": 5, "y": 2020, "label": "Jiao 胎儿超声→MRI", "find": "Self-Supervised Ultrasound to MRI Fetal Brain", "why": "非配对超声→胎儿脑 MRI，结构约束对抗学习。超声跨模态的起点。"}, {"lane": 5, "y": 2022, "label": "ResViT", "find": "ResViT", "why": "Transformer 瓶颈 GAN 同时做多对比 MRI 与 MRI→CT，方法第二代标志。"}, {"lane": 5, "y": 2024, "label": "Salmanpour 警告", "find": "Discovery of Radiomic Features", "why": "前列腺超声→MRI 的 SSIM>0.85，却丢失约一半影像组学特征。图像指标会骗人。"}, {"lane": 5, "y": 2025, "label": "UniSyn 基础模型", "find": "UniSyn", "why": "MRI/CT/PET 统一合成基础模型。方法最新一棒，临床优越性尚无证据。"}, {"lane": 5, "y": 2026, "label": "AXON 真实配对", "find": "AXON", "why": "X 线→CT 转向真实配对数据（232+220 例），告别纯 DRR 合成投影（预印本）。"}];
+NODES.forEach(function(n){n.paper=PAPERS.filter(function(p){return p.t.indexOf(n.find)>=0;})[0]||null;});
+var ERAS=[
+ {from:2018,to:2020.5,y0:2018,y1:2020,title:"2018–2020",sub:"CNN / 早期 GAN · 可行性"},
+ {from:2020.5,to:2023.5,y0:2021,y1:2023,title:"2021–2023",sub:"GAN 主力 + Transformer · 任务耦合"},
+ {from:2023.5,to:2026.6,y0:2024,y1:2026,title:"2024–2026",sub:"扩散 / 流 / 基础模型 · 基准与前瞻验证"}
+];
+function evoX(y){return 232+(y-2018)*112;}
+function renderEvoChart(){
+  var W=1180,H=612,laneY=function(i){return 124+i*86;};
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="2018 至 2026 年技术演进分支图">';
+  ERAS.forEach(function(e,i){
+    var x1=i===0?196:evoX(e.from),x2=evoX(Math.min(e.to,2026.55));
+    if(i!==1)s+='<rect x="'+x1+'" y="8" width="'+(x2-x1)+'" height="'+(H-40)+'" fill="'+(i===0?"#f6f7f8":"#f2f6fa")+'"/>';
+    s+='<text class="evo-era" x="'+((x1+x2)/2)+'" y="30" text-anchor="middle"><tspan font-weight="700" fill="#1a1d21">'+e.title+'</tspan>　'+esc(e.sub)+'</text>';
+  });
+  for(var y=2018;y<=2026;y++){
+    s+='<line x1="'+evoX(y)+'" y1="66" x2="'+evoX(y)+'" y2="'+(H-32)+'" stroke="#e3e8ec" stroke-width="1"/>';
+    s+='<text class="evo-year" x="'+evoX(y)+'" y="58" text-anchor="middle">'+y+'</text>';
+  }
+  s+='<line x1="196" y1="'+laneY(0)+'" x2="196" y2="'+laneY(5)+'" stroke="#9aa7b1" stroke-width="2"/>';
+  LANES.forEach(function(lane,i){
+    var y=laneY(i);
+    s+='<circle cx="196" cy="'+y+'" r="4" fill="'+lane.color+'"/>';
+    s+='<line x1="196" y1="'+y+'" x2="1164" y2="'+y+'" stroke="'+lane.color+'" stroke-width="2" opacity="0.35"/>';
+    s+='<text class="evo-lane-label" x="8" y="'+(y-4)+'">'+esc(lane.name)+'</text>';
+    s+='<text class="evo-lane-sub" x="8" y="'+(y+16)+'">'+esc(lane.sub)+'</text>';
+  });
+  NODES.forEach(function(n,idx){
+    var x=evoX(n.y)+(n.dx||0),y=laneY(n.lane);
+    var laneNodes=NODES.filter(function(m){return m.lane===n.lane;});
+    var pos=laneNodes.indexOf(n);
+    var above=n.side!==undefined?n.side===0:(pos%2===0);
+    var anchor=n.y>=2026?"end":"start";
+    var tx=anchor==="end"?x-12:x+12;
+    var ty=(above?y-16:y+28)+(n.dy||0);
+    var hitX=anchor==="end"?tx-142:tx-6;
+    s+='<g class="evo-node" data-node="'+idx+'" tabindex="0" role="button" aria-label="'+esc(n.y+" "+n.label)+'">'
+      +'<rect x="'+hitX+'" y="'+Math.min(ty-16,y-12)+'" width="138" height="'+(Math.abs(ty-y)+30)+'" fill="#ffffff" opacity="0"/>'
+      +'<circle cx="'+x+'" cy="'+y+'" r="7" fill="'+LANES[n.lane].color+'"/>'
+      +'<text x="'+tx+'" y="'+ty+'" text-anchor="'+anchor+'">'+esc(n.label)+'</text></g>';
+  });
+  s+='<text x="196" y="'+(H-8)+'" font-size="11.5" fill="#5f6b76">泳道按四大类分组：一、二、四在上，三在下；圆点为地标工作，点击看详情。</text>';
+  s+='</svg>';
+  document.getElementById("evoChart").innerHTML=s;
+  document.querySelectorAll(".evo-node").forEach(function(g){
+    g.addEventListener("click",function(){selectNode(+g.dataset.node);});
+    g.addEventListener("keydown",function(e){
+      if(e.key==="Enter"||e.key===" "){e.preventDefault();selectNode(+g.dataset.node);}
+    });
+  });
+}
+function renderEvoList(){
+  var html="";
+  ERAS.forEach(function(e){
+    var items=NODES.filter(function(n){return n.y>=e.y0&&n.y<=e.y1;})
+                   .sort(function(a,b){return a.y-b.y||a.lane-b.lane;});
+    html+='<div class="evo-era-block"><h3>'+e.title+'</h3><p class="era-note">'+esc(e.sub)+'</p>';
+    items.forEach(function(n){
+      html+='<button class="evo-item" data-node="'+NODES.indexOf(n)+'"><span class="y">'+n.y+'</span>'
+        +'<span><span class="lane-tag">'+esc(LANES[n.lane].name)+'</span>'
+        +'<span class="lab">'+esc(n.label)+'</span></span></button>';
+    });
+    html+='</div>';
+  });
+  document.getElementById("evoList").innerHTML=html;
+  document.querySelectorAll(".evo-item").forEach(function(b){
+    b.addEventListener("click",function(){
+      selectNode(+b.dataset.node);
+      document.getElementById("evoDetail").scrollIntoView({block:"nearest"});
+    });
+  });
+}
+function selectNode(idx){
+  var n=NODES[idx],p=n.paper;
+  document.querySelectorAll(".evo-node").forEach(function(g){
+    g.classList.toggle("sel",+g.dataset.node===idx);
+  });
+  document.querySelectorAll(".evo-item").forEach(function(b){
+    b.classList.toggle("sel",+b.dataset.node===idx);
+  });
+  var html='<p class="d-lane">'+esc(LANES[n.lane].name)+' · '+n.y+'</p>'
+    +'<h3>'+esc(p?p.t:n.label)+'</h3>';
+  if(p)html+='<p class="d-meta">'+md(p.meta)+' · '+esc(SHORT[p.cat]||p.catlabel)+'</p>';
+  html+='<p><strong>为什么重要：</strong>'+esc(n.why)+'</p>';
+  if(p)html+='<p><strong>关键结果（原文报告）：</strong>'+esc(p.key)+'</p>';
+  html+='<div class="d-actions">';
+  if(p)html+='<a class="btn" href="'+esc(p.url)+'" target="_blank" rel="noopener">原文 · '+esc(host(p.url))+' ↗</a>';
+  html+='<button class="btn primary" id="evoLocate">在论文库中定位这篇</button></div>';
+  document.getElementById("evoDetail").innerHTML=html;
+  document.getElementById("evoLocate").addEventListener("click",function(){
+    clearFilters(false);
+    if(p){state.cat=p.cat;state.q=p.t.split(":")[0].split(" ").slice(0,4).join(" ");}
+    syncInputs();showPanel("library");render();
+  });
+}
+
+/* ---------- method composition chart ---------- */
+var FAMILIES=[
+ {name:"CNN / U-Net",color:"#8aa8c8",tag:"CNN / U-Net"},
+ {name:"GAN（含 CycleGAN）",color:"#1756a9",tag:"GAN"},
+ {name:"Transformer",color:"#2e7d6b",tag:"Transformer"},
+ {name:"扩散模型",color:"#c47b2a",tag:"扩散模型"},
+ {name:"流匹配 / 桥匹配",color:"#a33d63",tag:"流匹配 / 桥匹配"},
+ {name:"其他 / 未标注",color:"#d5dbe1",tag:""}
+];
+function familyOf(p){
+  if(p.tags.indexOf("流匹配 / 桥匹配")>=0)return 4;
+  if(p.tags.indexOf("扩散模型")>=0)return 3;
+  if(p.tags.indexOf("Transformer")>=0)return 2;
+  if(p.tags.indexOf("GAN")>=0||p.tags.indexOf("CycleGAN")>=0)return 1;
+  if(p.tags.indexOf("CNN / U-Net")>=0)return 0;
+  return 5;
+}
+function renderMethodChart(){
+  var years=[];for(var y=2018;y<=2026;y++)years.push(y);
+  var counts=years.map(function(y){
+    var c=[0,0,0,0,0,0];
+    PAPERS.forEach(function(p){if(p.y===y)c[familyOf(p)]++;});
+    return c;
+  });
+  var totals=counts.map(function(c){return c.reduce(function(a,b){return a+b;},0);});
+  var max=Math.max.apply(null,totals);
+  document.getElementById("methodChart").innerHTML=years.map(function(y,i){
+    var segs=counts[i].map(function(n,f){
+      if(!n)return "";
+      return '<div class="mc-seg" title="'+y+" · "+FAMILIES[f].name+" "+n+' 篇" style="height:'+(n/max*180)+'px;background:'+FAMILIES[f].color+'"></div>';
+    }).join("");
+    return '<div class="mc-col"><div class="mc-total">'+totals[i]+'</div><div class="mc-stack">'+segs+'</div></div>';
+  }).join("");
+  document.getElementById("methodYears").innerHTML=years.map(function(y){return "<span>"+y+"</span>";}).join("");
+  var famTotals=FAMILIES.map(function(f,fi){
+    return PAPERS.filter(function(p){return familyOf(p)===fi;}).length;
+  });
+  document.getElementById("methodLegend").innerHTML=FAMILIES.map(function(f,fi){
+    var inner='<span class="sw" style="background:'+f.color+'"></span>'+esc(f.name)
+      +' <span class="n">'+famTotals[fi]+' 篇</span>';
+    return "<li>"+(f.tag?'<button data-method="'+esc(f.tag)+'">'+inner+"</button>":"<span style=\"display:flex;align-items:center;gap:7px\">"+inner+"</span>")+"</li>";
+  }).join("");
+  document.querySelectorAll("#methodLegend button").forEach(function(b){
+    b.addEventListener("click",function(){
+      clearFilters(false);
+      if(b.dataset.method==="GAN")state.q="GAN";
+      else state.method=b.dataset.method;
+      syncInputs();showPanel("library");render();
+    });
+  });
+}
+
+/* ---------- sidebar categories (counts follow other filters) ---------- */
+function baseFiltered(){
+  return PAPERS.filter(function(p){
+    if(state.method&&p.tags.indexOf(state.method)<0)return false;
+    if(state.kind&&(p.kind||"")!==state.kind)return false;
+    if(state.era){
+      var r=state.era.split("-");if(p.y<+r[0]||p.y>+r[1])return false;
+    }
+    return matchesQuery(p,state.q);
+  });
+}
+function renderSide(){
+  var base=baseFiltered();
+  function nIn(id){return base.filter(function(p){return inCat(p,id);}).length;}
+  function countBtn(id,n){
+    return '<button class="cat-count" data-cat="'+id+'" aria-pressed="'+(state.cat===id)
+      +'" title="只看这一类" aria-label="只看「'+esc(labelOf(id))+'」">'+n+'</button>';
+  }
+  function titleSpan(id){
+    return esc(prefixOf(id))+'<span class="editable" contenteditable="true" spellcheck="false" role="textbox" aria-label="可修改的小标题" data-title-id="'
+      +id+'" title="点击修改这个小标题">'+esc(titleOf(id))+'</span>';
+  }
+  function row(id,cls){
+    var n=nIn(id);
+    return '<div class="cat-row'+cls+(state.cat===id?" active":"")+(n===0?" zero":"")
+      +'" title="'+esc(pathOf(id))+'"><span class="cat-label">'+titleSpan(id)+'</span>'+countBtn(id,n)+'</div>';
+  }
+  var html='<div class="grp"><button class="cat-btn" data-cat="all" aria-pressed="'+(state.cat==="all")+'"><span>全部论文</span><span class="cnt">'+base.length+'</span></button></div>';
+  TAX.forEach(function(g){
+    html+='<div class="grp"><p class="grp-name"><span>'+titleSpan(g.id)+'</span>'+countBtn(g.id,nIn(g.id))+'</p>';
+    if(g.children)g.children.forEach(function(sec){
+      html+=row(sec.id,"");
+      if(sec.children)sec.children.forEach(function(leaf){html+=row(leaf.id," lvl3");});
+    });
+    html+='</div>';
+  });
+  document.getElementById("sideCats").innerHTML=html;
+  document.querySelectorAll("#sideCats [data-cat]").forEach(function(b){
+    b.addEventListener("click",function(){state.cat=b.dataset.cat;render();});
+  });
+  bindTitleEditors(document.getElementById("sideCats"));
+}
+
+/* ---------- filter options from data ---------- */
+function fillOptions(id,label,values){
+  var counts={};values.forEach(function(v){if(v)counts[v]=(counts[v]||0)+1;});
+  var keys=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a];});
+  document.getElementById(id).innerHTML='<option value="">'+label+'</option>'+keys.map(function(k){
+    return '<option value="'+esc(k)+'">'+esc(k)+'（'+counts[k]+'）</option>';
+  }).join("");
+}
+fillOptions("methodSel","全部方法",[].concat.apply([],PAPERS.map(function(p){return p.tags;})));
+fillOptions("kindSel","全部任务",PAPERS.map(function(p){return p.kind||"";}));
+
+/* ---------- library ---------- */
+function filtered(){
+  return baseFiltered().filter(function(p){
+    return inCat(p,state.cat);
+  });
+}
+function paperHTML(p){
+  var tagBits=[];
+  if(p.kind)tagBits.push(esc(p.kind));
+  p.tags.forEach(function(t){tagBits.push(esc(t));});
+  return '<details class="paper"'+(state.expandAll?" open":"")+'>'
+    +'<summary><span class="yr">'+p.y+'</span>'
+    +'<span><span class="ttl">'+highlight(p.t,state.q)+'</span>'
+    +'<span class="meta" style="display:block">'+md(p.meta)+'</span>'
+    +(tagBits.length?'<span class="tags" style="display:block">'+tagBits.join(" · ")+'</span>':"")
+    +'</span><span class="chev">▸</span></summary>'
+    +'<div class="detail">'
+    +'<div><dt>模态 / 器官 / 队列</dt><dd>'+esc(p.mod)+'</dd>'
+    +'<dt>方法</dt><dd>'+esc(p.method)+'</dd></div>'
+    +'<div><dt>关键结果 / 贡献</dt><dd>'+esc(p.key)+'</dd>'
+    +'<dt>所属目录</dt><dd>'+esc(pathOf(p.cat))+'</dd>'
+    +(p.audit?'<dt>分类核对</dt><dd class="audit-note">'+esc(p.audit)+'</dd>':"")+'</div>'
+    +'<p class="src"><a href="'+esc(p.url)+'" target="_blank" rel="noopener">原文 · '+esc(host(p.url))+' ↗</a></p>'
+    +'</div></details>';
+}
+function sortByYear(list,dir){
+  return list.slice().sort(function(a,b){return dir==="old"?a.y-b.y:b.y-a.y;});
+}
+function activeList(){
+  var a=[];
+  if(state.cat!=="all")a.push({key:"cat",label:pathOf(state.cat)});
+  if(state.q.trim())a.push({key:"q",label:"搜索「"+state.q.trim()+"」"});
+  if(state.method)a.push({key:"method",label:state.method});
+  if(state.kind)a.push({key:"kind",label:state.kind});
+  if(state.era)a.push({key:"era",label:state.era.replace("-","–")+" 年"});
+  return a;
+}
+function render(){
+  renderSide();
+  var list=filtered();
+  var active=activeList();
+  document.getElementById("countLine").innerHTML="显示 <b>"+list.length+"</b> / "+PAPERS.length+" 篇"
+    +(active.length?"":" · 点击任意一行展开详情；左侧数字随筛选实时变化");
+  var af=document.getElementById("activeFilters");
+  af.classList.toggle("show",active.length>0);
+  af.innerHTML=active.length?'<span class="af-label">当前筛选</span>'+active.map(function(a){
+    return '<span class="af-chip">'+esc(a.label)+'<button data-clear="'+a.key+'" aria-label="移除筛选 '+esc(a.label)+'">✕</button></span>';
+  }).join("")+'<button class="af-clear" id="clearAll">全部清除</button>':"";
+  af.querySelectorAll("[data-clear]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var k=b.dataset.clear;
+      if(k==="cat")state.cat="all";
+      else state[k]="";
+      syncInputs();render();
+    });
+  });
+  var ca=document.getElementById("clearAll");
+  if(ca)ca.addEventListener("click",function(){clearFilters(true);});
+  var lib=document.getElementById("library");
+  if(!list.length){
+    lib.innerHTML='<div class="empty"><p><strong>没有符合条件的论文。</strong></p>'
+      +'<p>试试换个词：中文器官名（乳腺、前列腺、脊柱）、方法名（扩散、流匹配、联邦），或英文词（prospective、zero）。</p>'
+      +'<p><button class="btn" id="emptyClear">清除全部筛选</button></p></div>';
+    document.getElementById("emptyClear").addEventListener("click",function(){clearFilters(true);});
+    return;
+  }
+  if(state.sort.indexOf("cat")===0){
+    var dir=state.sort==="cat-old"?"old":"new";
+    var noOtherFilter=!state.q.trim()&&!state.method&&!state.kind&&!state.era;
+    var html="",lastTop=null,lastSec=null;
+    LEAVES.forEach(function(id){
+      var items=sortByYear(list.filter(function(p){return p.cat===id;}),dir);
+      var showEmpty=!items.length&&id==="ct-mri-ce"&&noOtherFilter&&(state.cat==="all"||inCat({cat:id},state.cat));
+      if(!items.length&&!showEmpty)return;
+      var sec=DEPTH[id]===2?PARENT[id]:id;
+      var top=DEPTH[id]===0?id:(DEPTH[sec]===0?sec:PARENT[sec]);
+      if(top!==lastTop){
+        lastTop=top;lastSec=null;
+        var topN=list.filter(function(p){return inCat(p,top);}).length;
+        html+='<div class="grp-head"><h3>'+esc(prefixOf(top))+'<span class="editable" contenteditable="true" spellcheck="false" role="textbox" aria-label="可修改的小标题" data-title-id="'+top+'" title="点击修改目录标题">'+esc(titleOf(top))+'</span></h3><span class="cnt">'+topN+' 篇</span></div>';
+      }
+      if(DEPTH[id]===0){
+        /* 附录本身即叶子，不再重复二级标题 */
+      }else if(sec!==lastSec){
+        lastSec=sec;
+        var secN=list.filter(function(p){return inCat(p,sec);}).length;
+        html+='<div class="sec-head"><h4>'+esc(prefixOf(sec))+'<span class="editable" contenteditable="true" spellcheck="false" role="textbox" aria-label="可修改的小标题" data-title-id="'+sec+'" title="点击修改目录标题">'+esc(titleOf(sec))+'</span></h4><span class="cnt">'+secN+' 篇</span></div>';
+        if(DEPTH[id]===1&&CATDESC[id]&&state.cat===id)html+='<p class="empty-cat">'+esc(CATDESC[id])+'</p>';
+      }
+      if(DEPTH[id]===2){
+        var desc=(state.cat===id&&CATDESC[id])?'<p class="desc">'+esc(CATDESC[id])+'</p>':"";
+        html+='<div class="cat-head lvl3"><h5>'+esc(prefixOf(id))+'<span class="editable" contenteditable="true" spellcheck="false" role="textbox" aria-label="可修改的小标题" data-title-id="'+id+'" title="点击修改目录标题">'+esc(titleOf(id))+'</span></h5><span class="cnt">'+items.length+' 篇</span>'+desc+'</div>';
+      }
+      if(showEmpty)html+='<p class="empty-cat">0 篇 · 空白：本索引未找到 CT 直接生成有造影剂 MRI 序列的工作，保留作空白标注。</p>';
+      else html+='<div class="papers">'+items.map(paperHTML).join("")+'</div>';
+    });
+    lib.innerHTML=html;
+    bindTitleEditors(lib);
+  }else{
+    var sorted=sortByYear(list,state.sort);
+    lib.innerHTML='<div class="papers">'+sorted.map(paperHTML).join("")+'</div>';
+  }
+}
+function syncInputs(){
+  document.getElementById("q").value=state.q;
+  document.getElementById("qTop").value=state.q;
+  document.getElementById("methodSel").value=state.method;
+  document.getElementById("kindSel").value=state.kind;
+  document.getElementById("eraSel").value=state.era;
+}
+function clearFilters(rerender){
+  state.cat="all";state.q="";state.method="";state.kind="";state.era="";
+  syncInputs();
+  if(rerender)render();
+}
+document.getElementById("q").addEventListener("input",function(e){
+  state.q=e.target.value;document.getElementById("qTop").value=state.q;render();
+});
+document.getElementById("qTop").addEventListener("input",function(e){
+  state.q=e.target.value;document.getElementById("q").value=state.q;
+  if(state.q.trim())showPanel("library");
+  render();
+});
+document.getElementById("methodSel").addEventListener("change",function(e){state.method=e.target.value;render();});
+document.getElementById("kindSel").addEventListener("change",function(e){state.kind=e.target.value;render();});
+document.getElementById("eraSel").addEventListener("change",function(e){state.era=e.target.value;render();});
+document.getElementById("sortSel").addEventListener("change",function(e){state.sort=e.target.value;render();});
+document.getElementById("expandBtn").addEventListener("click",function(e){
+  state.expandAll=!state.expandAll;
+  e.currentTarget.setAttribute("aria-pressed",state.expandAll);
+  e.currentTarget.textContent=state.expandAll?"收起全部":"展开全部";
+  document.querySelectorAll("#library .paper").forEach(function(d){d.open=state.expandAll;});
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="/"&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){
+    e.preventDefault();showPanel("library");document.getElementById("q").focus();
+  }
+  if(e.key==="Escape"&&document.activeElement.id==="q"){
+    state.q="";syncInputs();render();
+  }
+});
+
+document.querySelectorAll("[data-cat-jump]").forEach(function(b){
+  b.addEventListener("click",function(){
+    clearFilters(false);state.cat=b.dataset.catJump;syncInputs();showPanel("library");render();
+  });
+});
+/* ---------- overview bars (clickable → library) ---------- */
+function renderBars(){
+  var secs=[];
+  TAX.forEach(function(g){
+    if(g.children)g.children.forEach(function(sec){secs.push(sec.id);});
+    else secs.push(g.id);
+  });
+  var maxCat=Math.max.apply(null,secs.map(countCat));
+  document.getElementById("catBars").innerHTML=secs.map(function(id){
+    var n=countCat(id);
+    return '<button class="bar-row" data-cat="'+id+'" title="在论文库中查看"><span>'+esc(pathOf(id).split(" / ").slice(0,2).join(" "))+'</span>'
+      +'<span class="bar-track"><span class="bar-fill" style="display:block;width:'+(n/maxCat*100)+'%"></span></span>'
+      +'<span class="bar-n">'+n+'</span></button>';
+  }).join("");
+  document.querySelectorAll("#catBars .bar-row").forEach(function(b){
+    b.addEventListener("click",function(){
+      clearFilters(false);state.cat=b.dataset.cat;syncInputs();showPanel("library");render();
+    });
+  });
+}
+var years={};PAPERS.forEach(function(p){years[p.y]=(years[p.y]||0)+1;});
+var ylist=Object.keys(years).sort();
+var maxY=Math.max.apply(null,ylist.map(function(y){return years[y];}));
+document.getElementById("yearBars").innerHTML=ylist.map(function(y){
+  return '<div class="bar-row"><span>'+y+'</span><div class="bar-track"><div class="bar-fill amber" style="width:'+(years[y]/maxY*100)+'%"></div></div><span class="bar-n">'+years[y]+'</span></div>';
+}).join("");
+
+/* ---------- editable directory titles + export ---------- */
+function syncEditableTitles(){
+  document.querySelectorAll('.editable[data-title-id]').forEach(function(el){
+    el.textContent=titleOf(el.dataset.titleId);
+  });
+}
+function bindTitleEditors(root){
+  if(!root)return;
+  root.querySelectorAll(".editable[data-title-id]").forEach(function(el){
+    if(el.dataset.bound)return; el.dataset.bound="1";
+    el.addEventListener("click",function(e){e.stopPropagation();});
+    el.addEventListener("keydown",function(e){
+      if(e.key==="Enter"){e.preventDefault();el.blur();}
+    });
+    el.addEventListener("paste",function(e){
+      e.preventDefault();
+      var text=(e.clipboardData||window.clipboardData).getData("text").replace(/\s+/g," ");
+      document.execCommand("insertText",false,text);
+    });
+    el.addEventListener("input",function(){
+      var id=el.dataset.titleId, val=el.textContent.trim();
+      if(val)CAT_TITLES[id]=val; else delete CAT_TITLES[id];
+      refreshShort();
+      document.querySelectorAll('.editable[data-title-id="'+id+'"]').forEach(function(other){
+        if(other!==el)other.textContent=titleOf(id);
+      });
+      renderBars();
+    });
+    el.addEventListener("blur",function(){
+      var id=el.dataset.titleId;
+      if(!el.textContent.trim())delete CAT_TITLES[id];
+      refreshShort();render();syncEditableTitles();renderBars();
+    });
+  });
+}
+function downloadFile(name,content,type){
+  var blob=new Blob([content],{type:type});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+function directoryText(){
+  var lines=["低阶 → 高阶：医学图像生成文献索引 · 分类目录（共 "+PAPERS.length+" 条）",""];
+  TAX.forEach(function(g){
+    lines.push(labelOf(g.id)+"（"+countCat(g.id)+" 篇）");
+    if(g.children)g.children.forEach(function(sec){
+      lines.push("  "+labelOf(sec.id)+"（"+countCat(sec.id)+" 篇）");
+      if(sec.children)sec.children.forEach(function(leaf){
+        lines.push("    "+labelOf(leaf.id)+"（"+countCat(leaf.id)+" 篇）");
+      });
+    });
+  });
+  return lines.join("\n")+"\n";
+}
+document.getElementById("exportHtml").addEventListener("click",function(){
+  var saved=JSON.stringify(CAT_TITLES).replace(/</g,"\\u003c");
+  var html="<!doctype html>\n"+document.documentElement.outerHTML;
+  html=html.replace(/window\.CAT_TITLES_SAVED=\{.*?\};/,"window.CAT_TITLES_SAVED="+saved+";");
+  downloadFile("低阶到高阶-医学图像生成文献索引.html",html,"text/html;charset=utf-8");
+  document.getElementById("exportMsg").textContent="已导出，修改后的标题已保存进文件。";
+});
+document.getElementById("exportTxt").addEventListener("click",function(){
+  downloadFile("低阶到高阶-分类目录.txt",directoryText(),"text/plain;charset=utf-8");
+  document.getElementById("exportMsg").textContent="目录文本已导出。";
+});
+document.getElementById("resetTitles").addEventListener("click",function(){
+  CAT_TITLES={};refreshShort();render();syncEditableTitles();renderBars();
+  document.getElementById("exportMsg").textContent="已恢复默认标题。";
+});
+
+syncEditableTitles();
+bindTitleEditors(document);
+renderBars();
+renderEvoChart();
+renderEvoList();
+renderMethodChart();
+selectNode(Math.max(0,NODES.findIndex(function(n){return n.find.indexOf("reduced gadolinium")>=0;})));
+render();
+
+</script>
+</body>
+</html>
